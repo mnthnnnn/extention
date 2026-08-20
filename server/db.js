@@ -203,6 +203,15 @@ async function initDb() {
           UNIQUE(key_id, device_id)
         );
 
+        CREATE TABLE IF NOT EXISTS system_notices (
+          id         SERIAL PRIMARY KEY,
+          message    TEXT NOT NULL,
+          type       TEXT DEFAULT 'info',
+          active     BOOLEAN DEFAULT true,
+          created_at TIMESTAMPTZ DEFAULT NOW(),
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+
         CREATE INDEX IF NOT EXISTS idx_keys_string    ON keys(key_string);
         CREATE INDEX IF NOT EXISTS idx_keys_status    ON keys(status);
         CREATE INDEX IF NOT EXISTS idx_devices_kid    ON key_devices(key_id);
@@ -266,6 +275,15 @@ async function initDb() {
         chat_count    INTEGER DEFAULT 0,
         is_online     INTEGER DEFAULT 1,
         UNIQUE(key_id, device_id)
+      );
+
+      CREATE TABLE IF NOT EXISTS system_notices (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        message    TEXT NOT NULL,
+        type       TEXT DEFAULT 'info',
+        active     INTEGER DEFAULT 1,
+        created_at TEXT DEFAULT (datetime('now')),
+        updated_at TEXT DEFAULT (datetime('now'))
       );
 
       CREATE INDEX IF NOT EXISTS idx_keys_string    ON keys(key_string);

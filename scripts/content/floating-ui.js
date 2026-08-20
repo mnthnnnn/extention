@@ -532,6 +532,40 @@
       line-height: 1.4;
     }
 
+    /* Broadcast Notice Banner */
+    .tv-notice-card {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      animation: tv-fade-up 0.3s ease;
+    }
+    .tv-notice-card.info {
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      color: #d8b4fe;
+    }
+    .tv-notice-card.warning {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .tv-notice-card.alert {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .tv-notice-card.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
     /* KV rows */
     .tv-kv {
       display: flex;
@@ -1249,6 +1283,19 @@
 
     const sub = getUI("tv-hd-sub");
     if (sub) sub.textContent = `Hey, ${firstName} 👋`;
+
+    // ── Live Broadcast Notice (if active) ──
+    const notice = statusData && statusData.notice;
+    if (notice && notice.active && notice.message) {
+      const nType = notice.type || 'info';
+      const icon = nType === 'warning' ? '⚠️' : (nType === 'alert' ? '🚨' : (nType === 'success' ? '✅' : '📢'));
+      body.appendChild(
+        el("div", { className: `tv-notice-card ${nType}` }, [
+          el("span", { text: icon, style: "font-size:15px;flex-shrink:0" }),
+          el("div", { text: notice.message, style: "flex:1;word-break:break-word" })
+        ])
+      );
+    }
 
     // Welcome banner
     body.appendChild(

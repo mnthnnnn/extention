@@ -329,13 +329,52 @@ tr:last-child td{border-bottom:none}
       <div class="stat-card"><div class="stat-label">Revoked</div><div class="stat-val gray" id="s-revoked"><div class="skel skel-val"></div></div></div>
     </div>
 
+    <!-- Live Notice Broadcast (Direct to Extension Users) -->
+    <div class="card" style="border:1px solid rgba(124,58,237,0.35);background:linear-gradient(180deg, rgba(124,58,237,0.06) 0%, var(--bg2) 100%)">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="card-title" style="margin:0">📢 Live Extension Notice Broadcast</span>
+          <span id="notice-status-pill" class="badge badge-inactive" style="font-size:10px;padding:3px 8px">Off</span>
+        </div>
+        <span style="font-size:12px;color:var(--text3)">Broadcast announcements &amp; alerts directly to all user extension panels in real-time</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 180px 140px;gap:12px;align-items:start">
+          <div class="form-group" style="margin:0">
+            <label>Announcement Message</label>
+            <input type="text" id="notice-msg-input" class="form-control" placeholder="e.g. 🚀 Update v2.0 is live! Refresh your Lovable tabs for new features."/>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Theme</label>
+            <select id="notice-type-select" class="form-control filter-select" style="width:100%">
+              <option value="info">ℹ️ Info (Purple)</option>
+              <option value="warning">⚠️ Warning (Amber)</option>
+              <option value="alert">🚨 Urgent Alert (Red)</option>
+              <option value="success">✅ Success (Green)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>Status</label>
+            <select id="notice-active-select" class="form-control filter-select" style="width:100%">
+              <option value="true">🟢 Active (Live)</option>
+              <option value="false">⚪ Inactive (Off)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-primary btn-sm" id="notice-save-btn" onclick="saveNotice()">📢 Publish / Update Notice</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearNotice()">🗑 Clear Notice</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Generate -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">🔑 Generate Keys</span>
       </div>
       <div class="card-body">
-        <div class="gen-grid">
+        <div class="gen-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
           <div class="form-group" style="margin:0">
             <label>Plan / Tier</label>
             <select id="gen-plan" class="form-control filter-select" style="width:100%" onchange="onPlanChange()">
@@ -348,7 +387,7 @@ tr:last-child td{border-bottom:none}
               <option value="3m">3 Months</option>
               <option value="6m">6 Months</option>
               <option value="1y">1 Year</option>
-              <option value="custom">⚙ Custom Days</option>
+              <option value="custom">⚙ Custom Time (Days/Hours/Min)</option>
             </select>
             <div class="preset-pills">
               <button type="button" class="pill-btn active" onclick="selectPresetPlan('7d')">7 Days</button>
@@ -356,13 +395,28 @@ tr:last-child td{border-bottom:none}
               <button type="button" class="pill-btn" onclick="selectPresetPlan('3d')">3 Days</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('1m')">1 Month</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('1y')">1 Year</button>
-              <button type="button" class="pill-btn" onclick="selectPresetPlan('trial')">Trial</button>
+              <button type="button" class="pill-btn" onclick="selectPresetPlan('custom')">Custom Time</button>
             </div>
           </div>
-          <div class="form-group" style="margin:0" id="custom-days-row">
-            <label>Custom Duration (days)</label>
-            <input type="number" id="gen-custom-days" class="form-control" value="14" min="0.04" step="0.5" placeholder="e.g. 14"/>
+
+          <!-- Custom Time Breakdown (Days, Hours, Minutes) -->
+          <div class="form-group" style="margin:0;display:none" id="custom-days-row">
+            <label>Custom Duration</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+              <input type="number" id="gen-custom-days" class="form-control" value="14" min="0" placeholder="Days" title="Days"/>
+              <input type="number" id="gen-custom-hours" class="form-control" value="0" min="0" max="23" placeholder="Hours" title="Hours"/>
+              <input type="number" id="gen-custom-minutes" class="form-control" value="0" min="0" max="59" placeholder="Min" title="Minutes"/>
+            </div>
+            <div style="font-size:10.5px;color:var(--text3);margin-top:4px">Enter exact days, hours, and minutes</div>
           </div>
+
+          <!-- Custom Key Name -->
+          <div class="form-group" style="margin:0">
+            <label>Custom Key Code (Optional)</label>
+            <input type="text" id="gen-custom-key" class="form-control" placeholder="e.g. VIP-ACCESS-01"/>
+            <div style="font-size:10.5px;color:var(--text3);margin-top:4px">Leave empty for auto-generated key</div>
+          </div>
+
           <div class="form-group" style="margin:0">
             <label>Count (1–200)</label>
             <input type="number" id="gen-count" class="form-control" value="1" min="1" max="200"/>
@@ -376,7 +430,7 @@ tr:last-child td{border-bottom:none}
             <input type="text" id="gen-note" class="form-control" placeholder="e.g. Customer name"/>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-primary" id="gen-btn" onclick="generateKeys()">⚡ Generate</button>
           <button class="btn btn-ghost" id="copy-all-btn" onclick="copyAllKeys()" style="display:none">📋 Copy All</button>
           <button class="btn btn-ghost" id="dl-btn" onclick="downloadKeys()" style="display:none">⬇ Download .txt</button>
@@ -390,7 +444,7 @@ tr:last-child td{border-bottom:none}
       <div class="card-header">
         <span class="card-title">🗂 All Keys</span>
         <div class="table-toolbar">
-          <input type="search" id="search-box" class="search-box" placeholder="Search key, note…" oninput="onFilterChange()"/>
+          <input type="search" id="search-box" class="search-box" placeholder="Search key, note, user…" oninput="onFilterChange()"/>
           <select id="filter-status" class="filter-select" onchange="onFilterChange()">
             <option value="">All Status</option>
             <option value="inactive">Inactive</option>
@@ -468,26 +522,79 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
-<!-- Extend -->
-<div class="modal-overlay" id="modal-extend">
-  <div class="modal">
+<!-- Adjust Time Modal (Increase, Decrease, or Set Expiry) -->
+<div class="modal-overlay" id="modal-adjust-time">
+  <div class="modal" style="width:480px">
     <div class="modal-header">
-      <span class="modal-title">⏱ Extend / Activate Key</span>
-      <button class="modal-close" onclick="closeModal('modal-extend')">×</button>
+      <span class="modal-title">⏱ Adjust Expiry / Time</span>
+      <button class="modal-close" onclick="closeModal('modal-adjust-time')">×</button>
     </div>
     <div class="modal-body">
-      <div class="form-group">
-        <label>Extend by (days)</label>
-        <input type="number" id="extend-days" class="form-control" value="7" min="0.04" step="0.5"/>
+      <div style="background:var(--bg3);padding:10px 14px;border-radius:8px;margin-bottom:14px;border:1px solid var(--border)">
+        <div style="font-size:11.5px;color:var(--text3)">Target Key</div>
+        <div id="adj-key-str" class="key-mono" style="font-weight:700;color:var(--accent3);margin-top:2px">—</div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px">
+          <span>Current Expiry: <b id="adj-cur-expiry">—</b></span>
+          <span id="adj-cur-status"></span>
+        </div>
       </div>
-      <div class="form-group">
+
+      <!-- Mode selection tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px">
+        <button type="button" class="pill-btn active" id="adj-tab-add" onclick="setAdjMode('add')">➕ Add Time</button>
+        <button type="button" class="pill-btn" id="adj-tab-sub" onclick="setAdjMode('sub')">➖ Decrease Time</button>
+        <button type="button" class="pill-btn" id="adj-tab-set" onclick="setAdjMode('set')">📅 Set Exact Date</button>
+      </div>
+
+      <!-- Quick Preset buttons -->
+      <div id="adj-presets-row" style="margin-bottom:14px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Quick Presets:</div>
+        <div class="preset-pills" id="adj-quick-pills">
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(1, 0, 0)">+1 Day</button>
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(7, 0, 0)">+7 Days</button>
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(30, 0, 0)">+30 Days</button>
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 1, 0)">+1 Hour</button>
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 6, 0)">+6 Hours</button>
+          <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 0, 30)">+30 Min</button>
+        </div>
+      </div>
+
+      <!-- Duration Inputs -->
+      <div id="adj-duration-inputs" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="form-group" style="margin:0">
+          <label>Days</label>
+          <input type="number" id="adj-days" class="form-control" value="1" min="0" oninput="calcAdjPreview()"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Hours</label>
+          <input type="number" id="adj-hours" class="form-control" value="0" min="0" max="23" oninput="calcAdjPreview()"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Minutes</label>
+          <input type="number" id="adj-minutes" class="form-control" value="0" min="0" max="59" oninput="calcAdjPreview()"/>
+        </div>
+      </div>
+
+      <!-- Exact Date Picker -->
+      <div id="adj-exact-date-input" style="display:none" class="form-group">
+        <label>Exact Expiration Date &amp; Time</label>
+        <input type="datetime-local" id="adj-exact-dt" class="form-control" onchange="calcAdjPreview()"/>
+      </div>
+
+      <!-- Live Preview -->
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:10px 14px;margin-top:14px">
+        <div style="font-size:11px;color:var(--green)">⚡ Preview New Expiry:</div>
+        <div id="adj-new-preview" style="font-weight:700;font-size:13px;color:#fff;margin-top:2px">—</div>
+      </div>
+
+      <div class="form-group" style="margin-top:12px">
         <label>Admin Name</label>
-        <input type="text" id="extend-admin" class="form-control" placeholder="Your name"/>
+        <input type="text" id="adj-admin" class="form-control" placeholder="Your name"/>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-extend')">Cancel</button>
-      <button class="btn btn-success" id="extend-confirm-btn" onclick="confirmExtend()">✓ Extend</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-adjust-time')">Cancel</button>
+      <button class="btn btn-primary" id="adj-save-btn" onclick="saveAdjustTime()">💾 Apply Time Change</button>
     </div>
   </div>
 </div>
@@ -507,12 +614,13 @@ tr:last-child td{border-bottom:none}
 
 <!-- Session Viewer -->
 <div class="modal-overlay" id="modal-sessions">
-  <div class="modal" style="width:620px">
+  <div class="modal" style="width:650px">
     <div class="modal-header">
-      <span class="modal-title" id="sessions-title">📱 Live Activity &amp; Sessions</span>
+      <span class="modal-title" id="sessions-title">📱 Live Activity &amp; Device Bindings</span>
       <button class="modal-close" onclick="closeModal('modal-sessions')">×</button>
     </div>
     <div class="modal-body">
+      <div id="sessions-unbind-all-wrap" style="display:flex;justify-content:flex-end;margin-bottom:10px"></div>
       <div id="sessions-list" style="max-height:360px;overflow-y:auto"></div>
     </div>
   </div>
@@ -535,7 +643,8 @@ let allKeys = [];
 let filteredKeys = [];
 let lastGenKeys = [];
 let activePauseId = null;
-let activeExtendId = null;
+let activeAdjustKey = null;
+let adjMode = 'add'; // add | sub | set
 let selectedIds = new Set();
 const PAGE_SIZE = 25;
 let currentPage = 1;
@@ -560,7 +669,7 @@ function saveApiUrl() {
   document.getElementById('login-screen').style.display = 'flex';
 }
 function resetApiUrl() {
-  if (!confirm('Reset API URL? You will need to enter your Render URL again.')) return;
+  if (!confirm('Reset API URL?')) return;
   localStorage.removeItem('mnth_api_url');
   localStorage.removeItem('mnth_pw');
   API = ''; adminPw = '';
@@ -570,32 +679,42 @@ document.getElementById('setup-url').addEventListener('keydown', e => { if (e.ke
 
 /* ── Auth ── */
 async function doLogin() {
-  if (!checkApiUrl()) return;
-  const pw = document.getElementById('login-pw').value;
-  const btn = document.getElementById('login-btn');
+  const pw = document.getElementById('login-pw').value.trim();
   const err = document.getElementById('login-err');
-  if (!pw) { showErr(err, 'Enter your password'); return; }
+  const btn = document.getElementById('login-btn');
+  if (!pw) { err.textContent = 'Please enter password'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  btn.innerHTML = '<span class="spinner"></span> Signing In…';
+
   try {
     const r = await apiFetch('/api/keys/stats', 'GET', null, pw);
-    if (!r.ok) { showErr(err, 'Invalid password'); btn.disabled = false; btn.textContent = 'Sign In'; return; }
+    if (!r.ok) {
+      err.textContent = r.error === 'Unauthorized' ? 'Incorrect password' : (r.error || 'Connection failed');
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In';
+      return;
+    }
     adminPw = pw;
     sessionStorage.setItem('mnth_pw', pw);
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     await refreshAll();
   } catch(e) {
-    showErr(err, 'Cannot connect to server — check your API URL');
+    err.textContent = 'Cannot connect to server. Check server URL.';
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Sign In';
   }
-  btn.disabled = false; btn.textContent = 'Sign In';
 }
-function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
 function doLogout() {
-  adminPw = '';
   sessionStorage.removeItem('mnth_pw');
-  document.getElementById('login-screen').style.display = 'flex';
+  adminPw = '';
   document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pw').value = '';
 }
 document.getElementById('login-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 </script>
@@ -614,7 +733,7 @@ async function apiFetch(path, method = 'GET', body = null, pw = null) {
 
 /* ── Refresh ── */
 async function refreshAll(silent = false) {
-  await Promise.all([loadStats(), loadKeys(silent), loadPlanOptions()]);
+  await Promise.all([loadStats(), loadKeys(silent), loadPlanOptions(), loadNotice()]);
 }
 async function loadStats() {
   try {
@@ -637,7 +756,7 @@ async function loadKeys(silent = false) {
     document.getElementById('key-count-badge').textContent = allKeys.length + ' Keys';
     applyFilterSort();
   } catch(_) {
-    if (!silent) document.getElementById('keys-tbody').innerHTML = '<tr class="empty-row"><td colspan="10">Failed to load keys</td></tr>';
+    if (!silent) document.getElementById('keys-tbody').innerHTML = '<tr class="empty-row"><td colspan="11">Failed to load keys</td></tr>';
   }
 }
 async function loadPlanOptions() {
@@ -653,6 +772,56 @@ async function loadPlanOptions() {
     });
   } catch(_) {}
 }
+
+/* ── Broadcast Notice Manager ── */
+async function loadNotice() {
+  try {
+    const d = await apiFetch('/api/admin/notice');
+    if (!d.ok || !d.notice) return;
+    const n = d.notice;
+    document.getElementById('notice-msg-input').value = n.message || '';
+    document.getElementById('notice-type-select').value = n.type || 'info';
+    document.getElementById('notice-active-select').value = String(Boolean(n.active));
+    
+    const pill = document.getElementById('notice-status-pill');
+    if (n.active && n.message) {
+      pill.className = 'badge badge-active';
+      pill.textContent = '🟢 Live in Extensions';
+    } else {
+      pill.className = 'badge badge-inactive';
+      pill.textContent = '⚪ Off';
+    }
+  } catch(_) {}
+}
+
+async function saveNotice() {
+  const msg = document.getElementById('notice-msg-input').value.trim();
+  const type = document.getElementById('notice-type-select').value;
+  const active = document.getElementById('notice-active-select').value === 'true';
+  const btn = document.getElementById('notice-save-btn');
+
+  btn.disabled = true;
+  try {
+    const r = await apiFetch('/api/admin/notice', 'POST', { message: msg, type, active });
+    if (r.ok) {
+      toast(active ? '📢 Notice broadcasted live to extension users!' : 'Notice updated (Inactive)', true);
+      await loadNotice();
+    } else {
+      toast('Error: ' + (r.error || '?'), false);
+    }
+  } catch(_) {
+    toast('Failed to save notice', false);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function clearNotice() {
+  document.getElementById('notice-msg-input').value = '';
+  document.getElementById('notice-active-select').value = 'false';
+  await saveNotice();
+}
+
 function showSkeletonRows() {
   const tb = document.getElementById('keys-tbody');
   let html = '';
@@ -667,6 +836,7 @@ function showSkeletonRows() {
       <td><div class="skel skel-cell" style="width:90px"></div></td>
       <td><div class="skel skel-cell" style="width:80px"></div></td>
       <td><div class="skel skel-cell" style="width:70px"></div></td>
+      <td><div class="skel skel-cell" style="width:100px"></div></td>
       <td><div class="skel skel-cell" style="width:100px"></div></td>
     </tr>`;
   }
@@ -728,7 +898,7 @@ function renderTable() {
 
   const tbody = document.getElementById('keys-tbody');
   tbody.innerHTML = slice.length === 0
-    ? `<tr class="empty-row"><td colspan="10">No keys found</td></tr>`
+    ? `<tr class="empty-row"><td colspan="11">No keys found</td></tr>`
     : slice.map(k => rowHTML(k)).join('');
 
   // page info
@@ -797,13 +967,17 @@ function rowHTML(k) {
     : '<span class="time-gray">—</span>';
 
   const checked = selectedIds.has(k.id) ? 'checked' : '';
+  const devBadge = k.device_count > 0
+    ? `<span style="color:var(--accent3);font-weight:700">${k.device_count}/${k.max_devices}</span>`
+    : `<span style="color:var(--text3)">0/${k.max_devices}</span>`;
+
   return `<tr>
     <td><input type="checkbox" class="row-check" data-id="${k.id}" ${checked} onchange="onRowCheck(this)"/></td>
-    <td><div class="key-mono">${k.key_string}<button class="copy-btn" title="Copy" onclick="copyKey(this,'${k.key_string}')">⎘</button></div></td>
+    <td><div class="key-mono">${k.key_string}<button class="copy-btn" title="Copy Key" onclick="copyKey(this,'${k.key_string}')">⎘</button></div></td>
     <td>${userNameDisplay}</td>
     <td><span class="plan-badge">${planLabel}</span></td>
     <td>${statusBadge}</td>
-    <td style="color:var(--text);font-weight:600">${k.device_count}/${k.max_devices}</td>
+    <td>${devBadge}</td>
     <td>${fmtDate(k.created_at)}</td>
     <td>${k.activated_at ? fmtDate(k.activated_at) : '<span style="color:var(--text3)">—</span>'}</td>
     <td>${remaining}</td>
@@ -811,24 +985,31 @@ function rowHTML(k) {
     <td><div class="actions-cell">${buildActions(k)}</div></td>
   </tr>`;
 }
+
 function buildActions(k) {
   let h = '';
   if (k.status === 'active') {
-    h += `<button class="btn btn-sm btn-warning" onclick="openPause(${k.id})">⏸</button>`;
-    h += `<button class="btn btn-sm btn-indigo" onclick="openExtend(${k.id})">+Days</button>`;
+    h += `<button class="btn btn-sm btn-warning" title="Pause Key" onclick="openPause(${k.id})">⏸</button>`;
+    h += `<button class="btn btn-sm btn-indigo" title="Adjust Expiry Time" onclick="openAdjustTime(${k.id})">⏱ Time</button>`;
   } else if (k.status === 'paused') {
-    h += `<button class="btn btn-sm btn-success" onclick="doResume(${k.id})">▶</button>`;
-    h += `<button class="btn btn-sm btn-indigo" onclick="openExtend(${k.id})">+Days</button>`;
+    h += `<button class="btn btn-sm btn-success" title="Resume Key" onclick="doResume(${k.id})">▶</button>`;
+    h += `<button class="btn btn-sm btn-indigo" title="Adjust Expiry Time" onclick="openAdjustTime(${k.id})">⏱ Time</button>`;
   } else if (k.status === 'inactive') {
-    h += `<button class="btn btn-sm btn-indigo" onclick="openExtend(${k.id})">Activate</button>`;
-    h += `<button class="btn btn-sm btn-danger" onclick="doDelete(${k.id})">🗑</button>`;
+    h += `<button class="btn btn-sm btn-indigo" title="Adjust Expiry Time" onclick="openAdjustTime(${k.id})">⏱ Time</button>`;
+    h += `<button class="btn btn-sm btn-danger" title="Delete Key" onclick="doDelete(${k.id})">🗑</button>`;
   } else if (k.status === 'expired') {
-    h += `<button class="btn btn-sm btn-indigo" onclick="openExtend(${k.id})">Renew</button>`;
-    h += `<button class="btn btn-sm btn-danger" onclick="doDelete(${k.id})">🗑</button>`;
+    h += `<button class="btn btn-sm btn-indigo" title="Renew / Adjust Time" onclick="openAdjustTime(${k.id})">Renew</button>`;
+    h += `<button class="btn btn-sm btn-danger" title="Delete Key" onclick="doDelete(${k.id})">🗑</button>`;
   } else if (k.status === 'revoked') {
-    h += `<button class="btn btn-sm btn-danger" onclick="doDelete(${k.id})">🗑</button>`;
+    h += `<button class="btn btn-sm btn-danger" title="Delete Key" onclick="doDelete(${k.id})">🗑</button>`;
   }
-  h += `<button class="btn btn-sm btn-ghost" title="View sessions" onclick="viewSessions(${k.id},'${k.key_string}')">📱</button>`;
+
+  // Unbind button if bound to any device
+  if (k.device_count > 0 || k.device_list) {
+    h += `<button class="btn btn-sm btn-ghost" style="color:var(--amber)" title="Unbind Devices (Release to use on new PC)" onclick="doUnbindKey(${k.id})">🔓</button>`;
+  }
+
+  h += `<button class="btn btn-sm btn-ghost" title="View live sessions" onclick="viewSessions(${k.id},'${k.key_string}')">📱</button>`;
   h += `<button class="btn btn-sm btn-ghost" title="View logs" onclick="viewLogs(${k.id},'${k.key_string}')">📋</button>`;
   return h;
 }
@@ -882,8 +1063,8 @@ function selectPresetPlan(plan) {
   const sel = document.getElementById('gen-plan');
   sel.value = plan;
   onPlanChange();
-  document.querySelectorAll('.pill-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${plan}'`));
+  document.querySelectorAll('.preset-pills .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${plan}'`));
   });
 }
 function onPlanChange() {
@@ -893,17 +1074,26 @@ function onPlanChange() {
 
 /* ── Generate ── */
 async function generateKeys() {
-  const plan    = document.getElementById('gen-plan').value;
-  const count   = parseInt(document.getElementById('gen-count').value) || 1;
-  const devices = parseInt(document.getElementById('gen-devices').value) || 1;
-  const note    = document.getElementById('gen-note').value.trim();
-  const customDays = parseFloat(document.getElementById('gen-custom-days').value) || 0;
+  const plan          = document.getElementById('gen-plan').value;
+  const count         = parseInt(document.getElementById('gen-count').value) || 1;
+  const devices       = parseInt(document.getElementById('gen-devices').value) || 1;
+  const note          = document.getElementById('gen-note').value.trim();
+  const customDays    = parseFloat(document.getElementById('gen-custom-days').value) || 0;
+  const customHours   = parseFloat(document.getElementById('gen-custom-hours').value) || 0;
+  const customMinutes = parseFloat(document.getElementById('gen-custom-minutes').value) || 0;
+  const customKey     = document.getElementById('gen-custom-key').value.trim();
 
   const btn = document.getElementById('gen-btn');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Generating…';
   try {
     const payload = { plan, count, maxDevices: devices, note };
-    if (plan === 'custom') payload.customDays = customDays;
+    if (plan === 'custom') {
+      payload.customDays = customDays;
+      payload.customHours = customHours;
+      payload.customMinutes = customMinutes;
+    }
+    if (customKey) payload.customKey = customKey;
+
     const r = await apiFetch('/api/keys/generate', 'POST', payload);
     if (!r.ok) { toast('Error: ' + (r.error || '?'), false); return; }
     lastGenKeys = r.keys;
@@ -916,7 +1106,7 @@ async function generateKeys() {
     document.getElementById('dl-btn').style.display = '';
     toast(`✅ Generated ${r.keys.length} key${r.keys.length > 1 ? 's' : ''} (${r.planLabel})`, true);
     await refreshAll();
-  } catch(e) { toast('Server error', false); }
+  } catch(e) { toast('Server error: ' + e.message, false); }
   finally { btn.disabled = false; btn.innerHTML = '⚡ Generate'; }
 }
 function copyAllKeys() { navigator.clipboard.writeText(lastGenKeys.join('\n')); toast('📋 All keys copied!', true); }
@@ -976,37 +1166,165 @@ async function doResume(id) {
   if (r.ok) { toast('▶ Key resumed', true); await refreshAll(); }
   else toast('Error: ' + (r.error || '?'), false);
 }
-async function doRevoke(id, key) {
-  if (!confirm(`Revoke key ${key}? This cannot be undone.`)) return;
-  const r = await apiFetch('/api/keys/status', 'POST', { keyId: id, action: 'revoke', adminName: 'Admin' });
-  if (r.ok) { toast('⊘ Key revoked', true); await refreshAll(); }
-  else toast('Error: ' + (r.error || '?'), false);
-}
 async function doDelete(id) {
   if (!confirm('Permanently delete this key and all its logs?')) return;
   const r = await apiFetch('/api/keys/status', 'POST', { keyId: id, action: 'delete', adminName: 'Admin' });
   if (r.ok) { toast('🗑 Key deleted', true); await refreshAll(); }
   else toast('Error: ' + (r.error || '?'), false);
 }
-function openExtend(id) {
-  activeExtendId = id;
-  document.getElementById('extend-days').value = '7';
-  document.getElementById('extend-admin').value = '';
-  openModal('modal-extend');
+
+/* ── Unbind Devices ── */
+async function doUnbindKey(keyId, deviceId = null) {
+  const msg = deviceId
+    ? `Unbind device '${deviceId}' from this key?`
+    : 'Unbind ALL devices from this key so it can be activated on a new computer/browser?';
+  if (!confirm(msg)) return;
+
+  try {
+    const r = await apiFetch('/api/keys/unbind', 'POST', { keyId, deviceId, adminName: 'Admin' });
+    if (r.ok) {
+      toast('🔓 Device(s) unbound! Key can now be linked to a new device.', true);
+      closeModal('modal-sessions');
+      await refreshAll();
+    } else {
+      toast('Error: ' + (r.error || '?'), false);
+    }
+  } catch(e) {
+    toast('Unbind failed: ' + e.message, false);
+  }
 }
-async function confirmExtend() {
-  const btn = document.getElementById('extend-confirm-btn');
+
+/* ── Adjust Time (Increase, Decrease, Set Date) ── */
+function openAdjustTime(id) {
+  const k = allKeys.find(item => item.id === id);
+  if (!k) return;
+  activeAdjustKey = k;
+  document.getElementById('adj-key-str').textContent = k.key_string;
+  document.getElementById('adj-cur-expiry').textContent = k.expires_at ? fmtDate(k.expires_at) : (k.status === 'paused' ? pausedStr(k.paused_remaining_seconds) : 'Not activated yet');
+  document.getElementById('adj-cur-status').innerHTML = k.status === 'active' ? '<span class="badge badge-active">Active</span>' : (k.status === 'paused' ? '<span class="badge badge-paused">Paused</span>' : '<span class="badge badge-inactive">' + k.status + '</span>');
+  
+  document.getElementById('adj-days').value = '1';
+  document.getElementById('adj-hours').value = '0';
+  document.getElementById('adj-minutes').value = '0';
+  document.getElementById('adj-admin').value = '';
+
+  setAdjMode('add');
+  calcAdjPreview();
+  openModal('modal-adjust-time');
+}
+
+function setAdjMode(mode) {
+  adjMode = mode;
+  document.getElementById('adj-tab-add').classList.toggle('active', mode === 'add');
+  document.getElementById('adj-tab-sub').classList.toggle('active', mode === 'sub');
+  document.getElementById('adj-tab-set').classList.toggle('active', mode === 'set');
+
+  document.getElementById('adj-presets-row').style.display = mode === 'set' ? 'none' : 'block';
+  document.getElementById('adj-duration-inputs').style.display = mode === 'set' ? 'none' : 'grid';
+  document.getElementById('adj-exact-date-input').style.display = mode === 'set' ? 'block' : 'none';
+
+  if (mode === 'sub') {
+    document.getElementById('adj-quick-pills').innerHTML = `
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(1, 0, 0)">-1 Day</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(3, 0, 0)">-3 Days</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(7, 0, 0)">-7 Days</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 1, 0)">-1 Hour</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 6, 0)">-6 Hours</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 0, 30)">-30 Min</button>
+    `;
+  } else if (mode === 'add') {
+    document.getElementById('adj-quick-pills').innerHTML = `
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(1, 0, 0)">+1 Day</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(7, 0, 0)">+7 Days</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(30, 0, 0)">+30 Days</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 1, 0)">+1 Hour</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 6, 0)">+6 Hours</button>
+      <button type="button" class="pill-btn" onclick="applyAdjPreset(0, 0, 30)">+30 Min</button>
+    `;
+  }
+
+  calcAdjPreview();
+}
+
+function applyAdjPreset(d, h, m) {
+  document.getElementById('adj-days').value = d;
+  document.getElementById('adj-hours').value = h;
+  document.getElementById('adj-minutes').value = m;
+  calcAdjPreview();
+}
+
+function calcAdjPreview() {
+  if (!activeAdjustKey) return;
+  const k = activeAdjustKey;
+  const now = new Date();
+
+  if (adjMode === 'set') {
+    const dtVal = document.getElementById('adj-exact-dt').value;
+    if (!dtVal) {
+      document.getElementById('adj-new-preview').textContent = 'Select exact date/time above';
+      return;
+    }
+    const target = new Date(dtVal);
+    document.getElementById('adj-new-preview').textContent = fmtDate(target) + ' (' + remainingStr(target).replace(/<[^>]*>?/gm, '') + ')';
+    return;
+  }
+
+  const d = parseFloat(document.getElementById('adj-days').value) || 0;
+  const h = parseFloat(document.getElementById('adj-hours').value) || 0;
+  const m = parseFloat(document.getElementById('adj-minutes').value) || 0;
+  let totalMin = Math.round(d * 1440 + h * 60 + m);
+  if (adjMode === 'sub') totalMin = -totalMin;
+
+  if (k.status === 'paused') {
+    const curSec = k.paused_remaining_seconds || 0;
+    const newSec = Math.max(0, curSec + totalMin * 60);
+    document.getElementById('adj-new-preview').textContent = pausedStr(newSec).replace(/<[^>]*>?/gm, '');
+    return;
+  }
+
+  const base = k.expires_at && new Date(k.expires_at) > now ? new Date(k.expires_at) : now;
+  const newExpiry = new Date(base.getTime() + totalMin * 60_000);
+  document.getElementById('adj-new-preview').textContent = fmtDate(newExpiry) + ' (' + remainingStr(newExpiry).replace(/<[^>]*>?/gm, '') + ')';
+}
+
+async function saveAdjustTime() {
+  if (!activeAdjustKey) return;
+  const btn = document.getElementById('adj-save-btn');
   btn.disabled = true;
-  const r = await apiFetch('/api/keys/status', 'POST', {
-    keyId: activeExtendId, action: 'extend',
-    extendDays: parseFloat(document.getElementById('extend-days').value) || 0,
-    adminName: document.getElementById('extend-admin').value || 'Admin'
-  });
-  btn.disabled = false;
-  closeModal('modal-extend');
-  if (r.ok) { toast('⏱ Key extended', true); await refreshAll(); }
-  else toast('Error: ' + (r.error || '?'), false);
+
+  const adminName = document.getElementById('adj-admin').value.trim() || 'Admin';
+  const payload = { keyId: activeAdjustKey.id, action: 'adjust_time', adminName };
+
+  if (adjMode === 'set') {
+    const dtVal = document.getElementById('adj-exact-dt').value;
+    if (!dtVal) { toast('Please pick an expiry date & time', false); btn.disabled = false; return; }
+    payload.setExpiry = new Date(dtVal).toISOString();
+  } else {
+    const d = parseFloat(document.getElementById('adj-days').value) || 0;
+    const h = parseFloat(document.getElementById('adj-hours').value) || 0;
+    const m = parseFloat(document.getElementById('adj-minutes').value) || 0;
+    let totalMin = Math.round(d * 1440 + h * 60 + m);
+    if (totalMin === 0) { toast('Please specify duration change', false); btn.disabled = false; return; }
+    if (adjMode === 'sub') totalMin = -totalMin;
+    payload.deltaMinutes = totalMin;
+  }
+
+  try {
+    const r = await apiFetch('/api/keys/status', 'POST', payload);
+    if (r.ok) {
+      toast('⏱ Expiry time adjusted successfully!', true);
+      closeModal('modal-adjust-time');
+      await refreshAll();
+    } else {
+      toast('Error: ' + (r.error || '?'), false);
+    }
+  } catch(e) {
+    toast('Adjustment failed: ' + e.message, false);
+  } finally {
+    btn.disabled = false;
+  }
 }
+
 async function viewLogs(id, key) {
   document.getElementById('logs-title').textContent = `📋 Log — ${key}`;
   document.getElementById('log-list').innerHTML = '<div style="color:var(--text3);font-size:12px;padding:8px 0">Loading…</div>';
@@ -1030,15 +1348,18 @@ async function viewLogs(id, key) {
 }
 
 async function viewSessions(id, key) {
-  document.getElementById('sessions-title').textContent = `📱 Live Sessions — ${key}`;
+  document.getElementById('sessions-title').textContent = `📱 Live Sessions & Device Bindings — ${key}`;
   document.getElementById('sessions-list').innerHTML = '<div style="color:var(--text3);font-size:12px;padding:8px 0">Loading sessions…</div>';
+  document.getElementById('sessions-unbind-all-wrap').innerHTML = `
+    <button class="btn btn-warning btn-sm" onclick="doUnbindKey(${id})">🔓 Unbind All Devices From Key</button>
+  `;
   openModal('modal-sessions');
   try {
     const d = await apiFetch(`/api/keys/${encodeURIComponent(key)}/activity`);
     const list = document.getElementById('sessions-list');
     const sessions = d.sessions || d.activity || [];
     if (!sessions.length) {
-      list.innerHTML = '<p style="color:var(--text3);font-size:13px">No active sessions recorded yet for this key.</p>';
+      list.innerHTML = '<p style="color:var(--text3);font-size:13px">No active sessions or bound devices recorded for this key.</p>';
       return;
     }
     list.innerHTML = `
@@ -1050,6 +1371,7 @@ async function viewSessions(id, key) {
             <th style="padding:6px">Worked</th>
             <th style="padding:6px">Chats</th>
             <th style="padding:6px">Last Seen</th>
+            <th style="padding:6px;text-align:right">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -1061,6 +1383,9 @@ async function viewSessions(id, key) {
               <td style="padding:8px 6px" class="key-mono">${fmtDurationSec(s.total_seconds)}</td>
               <td style="padding:8px 6px">${s.chat_count || 0}</td>
               <td style="padding:8px 6px;color:var(--text3)">${fmtDate(s.last_seen)}</td>
+              <td style="padding:8px 6px;text-align:right">
+                <button class="btn btn-danger btn-sm" style="padding:3px 8px;font-size:11px" onclick="doUnbindKey(${id},'${s.device_id}')">❌ Unbind</button>
+              </td>
             </tr>`;
           }).join('')}
         </tbody>

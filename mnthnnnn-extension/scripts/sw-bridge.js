@@ -103,6 +103,10 @@ async function validateWithServer(key, deviceId, userName) {
 async function applyResponse(data) {
   const patch = { [SK.LAST_CHECK]: Date.now() };
 
+  if (data && data.notice !== undefined) {
+    patch['mnth_notice'] = data.notice;
+  }
+
   if (data && data.ok && data.status === 'active') {
     Object.assign(patch, {
       [SK.STATUS]:     'active',
@@ -164,6 +168,7 @@ async function broadcastStatus(status, data = {}) {
     deviceCount: data.deviceCount,
     maxDevices: data.maxDevices,
     key: data.key,
+    notice: data.notice,
   };
   try {
     chrome.runtime.sendMessage(payload).catch(() => {});
@@ -263,8 +268,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const key      = String(msg.key || '').trim().toUpperCase();
       const userName = String(msg.userName || msg.name || 'User').trim().slice(0, 64);
 
-      if (!/^MNTHNNNN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(key)) {
-        sendResponse({ ok: false, status: 'invalid', error: 'Key format: MNTHNNNN-XXXX-XXXX-XXXX', message: 'Key format: MNTHNNNN-XXXX-XXXX-XXXX' });
+      if (!/^MNTHNNNN-[A-Z0-9_-]{2,30}$/i.test(key)) {
+        sendResponse({ ok: false, status: 'invalid', error: 'Invalid key format (e.g. MNTHNNNN-XXXX-XXXX-XXXX)', message: 'Invalid key format' });
         return;
       }
 

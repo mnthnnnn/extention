@@ -92,6 +92,27 @@
   function handleStatus(res) {
     clearInterval(countdownInterval);
 
+    // ── Notice rendering ──
+    const noticeWrap = el('popup-notice-wrap');
+    if (noticeWrap) {
+      if (res && res.notice && res.notice.active && res.notice.message) {
+        const nType = res.notice.type || 'info';
+        const bg = nType === 'warning' ? 'rgba(245,158,11,0.15)' : (nType === 'alert' ? 'rgba(239,68,68,0.15)' : (nType === 'success' ? 'rgba(16,185,129,0.15)' : 'rgba(124,58,237,0.15)'));
+        const border = nType === 'warning' ? 'rgba(245,158,11,0.35)' : (nType === 'alert' ? 'rgba(239,68,68,0.35)' : (nType === 'success' ? 'rgba(16,185,129,0.35)' : 'rgba(124,58,237,0.35)'));
+        const col = nType === 'warning' ? '#fcd34d' : (nType === 'alert' ? '#fca5a5' : (nType === 'success' ? '#6ee7b7' : '#d8b4fe'));
+        const icon = nType === 'warning' ? '⚠️' : (nType === 'alert' ? '🚨' : (nType === 'success' ? '✅' : '📢'));
+        noticeWrap.style.display = 'flex';
+        noticeWrap.style.alignItems = 'center';
+        noticeWrap.style.gap = '8px';
+        noticeWrap.style.background = bg;
+        noticeWrap.style.border = `1px solid ${border}`;
+        noticeWrap.style.color = col;
+        noticeWrap.innerHTML = `<span style="font-size:14px">${icon}</span><span style="flex:1">${res.notice.message}</span>`;
+      } else {
+        noticeWrap.style.display = 'none';
+      }
+    }
+
     if (res && res.ok && res.status === 'active') {
       // Show active state
       const planEl   = el('active-plan');
@@ -154,8 +175,8 @@
 
     if (!name) { setMsg('login-msg', 'Please enter your name.', false); return; }
 
-    if (!/^MNTHNNNN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(key)) {
-      setMsg('login-msg', 'Key format: MNTHNNNN-XXXX-XXXX-XXXX', false);
+    if (!/^MNTHNNNN-[A-Z0-9_-]{2,30}$/i.test(key)) {
+      setMsg('login-msg', 'Invalid key format (e.g. MNTHNNNN-XXXX-XXXX-XXXX)', false);
       return;
     }
 

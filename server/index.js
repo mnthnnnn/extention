@@ -70,8 +70,31 @@ async function logAction(keyId, keyStr, action, adminName, note) {
   );
 }
 
+// ── System Notice Helper ───────────────────────────────────────────────────
+async function getActiveNotice() {
+  try {
+    const { rows } = await pool.query('SELECT * FROM system_notices WHERE active = true ORDER BY updated_at DESC LIMIT 1');
+    if (!rows.length) return null;
+    return {
+      id: rows[0].id,
+      message: rows[0].message,
+      type: rows[0].type || 'info',
+      active: true,
+      updatedAt: rows[0].updated_at,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
 // ── Health check ───────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
+
+/** GET /api/notice - Public active notice for extension */
+app.get('/api/notice', async (_req, res) => {
+  const notice = await getActiveNotice();
+  res.json({ ok: true, notice });
+});
 
 // ══════════════════════════════════════════════════════════════════════════
 // PUBLIC API  (Chrome Extension)
@@ -80,25 +103,23 @@ app.get('/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
 /** POST /api/keys/validate */
 app.post('/api/keys/validate', async (req, res) => {
   const { key, deviceId, userName = 'User' } = req.body || {};
+  const activeNotice = await getActiveNotice();
 
   if (!key || !deviceId)
-    return res.json({ ok: false, status: 'invalid', message: 'Missing key or device ID.' });
+    return res.json({ ok: false, status: 'invalid', message: 'Missing key or device ID.', notice: activeNotice });
 
   const keyStr = String(key).trim().toUpperCase();
   const devId  = String(deviceId).trim();
 
-  if (!/^MNTHNNNN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(keyStr))
-    return res.json({ ok: false, status: 'invalid', message: 'Invalid key format.' });
-
   try {
     const { rows } = await pool.query('SELECT * FROM keys WHERE key_string=$1', [keyStr]);
     const rec = rows[0];
-    if (!rec) return res.json({ ok: false, status: 'invalid', message: 'Invalid license key.' });
+    if (!rec) return res.json({ ok: false, status: 'invalid', message: 'Invalid license key.', notice: activeNotice });
 
     // ── Revoked ──
     if (rec.status === 'revoked') {
       await logAction(rec.id, keyStr, 'validate_rejected', null, 'revoked');
-      return res.json({ ok: false, status: 'revoked', message: 'This key has been revoked.' });
+      return res.json({ ok: false, status: 'revoked', message: 'This key has been revoked.', notice: activeNotice });
     }
 
     // ── Paused ──
@@ -108,6 +129,7 @@ app.post('/api/keys/validate', async (req, res) => {
         ok: false, status: 'paused',
         message: `This subscription has been stopped by ${rec.admin_action_by || 'Admin'}. Contact support to resume.`,
         pausedBy: rec.admin_action_by || 'Admin',
+        notice: activeNotice,
       });
     }
 
@@ -117,7 +139,7 @@ app.post('/api/keys/validate', async (req, res) => {
         'SELECT COUNT(*) AS c FROM key_devices WHERE key_id=$1', [rec.id]
       );
       if (rec.max_devices > 0 && parseInt(devRows[0].c) >= rec.max_devices)
-        return res.json({ ok: false, status: 'device_limit', message: 'Maximum device limit reached.' });
+        return res.json({ ok: false, status: 'device_limit', message: 'Maximum device limit reached.', notice: activeNotice });
 
       const now       = new Date();
       const expiresAt = new Date(now.getTime() + rec.duration_minutes * 60_000);
@@ -140,6 +162,7 @@ app.post('/api/keys/validate', async (req, res) => {
         userName,
         deviceCount: rec.device_count + 1,
         maxDevices:  rec.max_devices,
+        notice: activeNotice,
       });
     }
 
@@ -153,7 +176,7 @@ app.post('/api/keys/validate', async (req, res) => {
         await pool.query("DELETE FROM key_logs WHERE key_id=$1", [rec.id]);
         await pool.query("DELETE FROM key_sessions WHERE key_id=$1", [rec.id]);
         await pool.query("DELETE FROM keys WHERE id=$1", [rec.id]);
-        return res.json({ ok: false, status: 'expired', message: 'Your access key has expired.' });
+        return res.json({ ok: false, status: 'expired', message: 'Your access key has expired.', notice: activeNotice });
       }
 
       // Register device if new
@@ -162,7 +185,7 @@ app.post('/api/keys/validate', async (req, res) => {
       );
       if (!devCheck.length) {
         if (rec.max_devices > 0 && rec.device_count >= rec.max_devices)
-          return res.json({ ok: false, status: 'device_limit', message: 'Maximum device limit reached.' });
+          return res.json({ ok: false, status: 'device_limit', message: 'Maximum device limit reached.', notice: activeNotice });
         await pool.query(
           'INSERT INTO key_devices (key_id, device_id, user_name) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
           [rec.id, devId, userName]
@@ -179,18 +202,19 @@ app.post('/api/keys/validate', async (req, res) => {
         userName,
         deviceCount: rec.device_count,
         maxDevices:  rec.max_devices,
+        notice: activeNotice,
       });
     }
 
     // ── Expired ──
     if (rec.status === 'expired')
-      return res.json({ ok: false, status: 'expired', message: 'Your access key has expired. Please renew your plan.' });
+      return res.json({ ok: false, status: 'expired', message: 'Your access key has expired. Please renew your plan.', notice: activeNotice });
 
-    return res.json({ ok: false, status: 'invalid', message: 'Invalid license key.' });
+    return res.json({ ok: false, status: 'invalid', message: 'Invalid license key.', notice: activeNotice });
 
   } catch (e) {
     console.error('[validate]', e.message);
-    return res.json({ ok: false, status: 'error', message: 'Server error. Try again.' });
+    return res.json({ ok: false, status: 'error', message: 'Server error. Try again.', notice: activeNotice });
   }
 });
 
@@ -252,40 +276,101 @@ app.get('/api/keys/:key/activity', async (req, res) => {
 });
 
 // ══════════════════════════════════════════════════════════════════════════
-// ADMIN API  (password-protected, called by Netlify admin panel)
+// ADMIN API  (password-protected, called by Admin Panel)
 // ══════════════════════════════════════════════════════════════════════════
+
+/** GET /api/admin/notice - Get current notice settings */
+app.get('/api/admin/notice', adminAuth, async (_req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM system_notices ORDER BY updated_at DESC LIMIT 1');
+    const notice = rows[0] || null;
+    res.json({ ok: true, notice });
+  } catch (e) {
+    res.json({ ok: false, error: e.message });
+  }
+});
+
+/** POST /api/admin/notice - Create or update announcement notice */
+app.post('/api/admin/notice', adminAuth, async (req, res) => {
+  const { message = '', type = 'info', active = true } = req.body;
+  try {
+    const { rows } = await pool.query('SELECT id FROM system_notices LIMIT 1');
+    if (rows.length) {
+      await pool.query(
+        'UPDATE system_notices SET message=$1, type=$2, active=$3, updated_at=NOW() WHERE id=$4',
+        [message.trim(), type, Boolean(active), rows[0].id]
+      );
+    } else {
+      await pool.query(
+        'INSERT INTO system_notices (message, type, active) VALUES ($1,$2,$3)',
+        [message.trim(), type, Boolean(active)]
+      );
+    }
+    const notice = await getActiveNotice();
+    res.json({ ok: true, notice });
+  } catch (e) {
+    res.json({ ok: false, error: e.message });
+  }
+});
 
 /** POST /api/keys/generate */
 app.post('/api/keys/generate', adminAuth, async (req, res) => {
-  const { plan, count = 1, maxDevices = 1, note = '', customDays = 0 } = req.body;
-  if (!PLANS[plan])
-    return res.json({ ok: false, error: `Invalid plan. Valid: ${Object.keys(PLANS).join(', ')}` });
+  const {
+    plan, count = 1, maxDevices = 1, note = '',
+    customDays = 0, customHours = 0, customMinutes = 0,
+    customKey = ''
+  } = req.body;
 
-  // For custom plan, customDays must be a positive number
-  let durationMinutes = PLANS[plan].minutes;
-  let planLabel = PLANS[plan].label;
+  if (!PLANS[plan] && plan !== 'custom')
+    return res.json({ ok: false, error: `Invalid plan. Valid: ${Object.keys(PLANS).join(', ')}, custom` });
+
+  let durationMinutes = PLANS[plan]?.minutes || 1440;
+  let planLabel = PLANS[plan]?.label || plan;
+
   if (plan === 'custom') {
-    const days = parseFloat(customDays);
-    if (!days || days <= 0)
-      return res.json({ ok: false, error: 'customDays must be > 0 for custom plan.' });
-    durationMinutes = Math.round(days * 24 * 60);
-    planLabel = `Custom (${days}d)`;
+    const d = parseFloat(customDays) || 0;
+    const h = parseFloat(customHours) || 0;
+    const m = parseFloat(customMinutes) || 0;
+    durationMinutes = Math.round(d * 1440 + h * 60 + m);
+    if (durationMinutes <= 0)
+      return res.json({ ok: false, error: 'Custom duration must be greater than 0 minutes.' });
+
+    const parts = [];
+    if (d > 0) parts.push(`${d}d`);
+    if (h > 0) parts.push(`${h}h`);
+    if (m > 0 && d === 0) parts.push(`${m}m`);
+    planLabel = `Custom (${parts.join(' ') || durationMinutes + 'm'})`;
   }
 
-  const n = Math.min(Math.max(parseInt(count) || 1, 1), 200);
+  const customKeyInput = String(customKey || '').trim().toUpperCase();
+  const n = customKeyInput ? 1 : Math.min(Math.max(parseInt(count) || 1, 1), 200);
   const keys = [];
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
     for (let i = 0; i < n; i++) {
-      let k, attempts = 0;
-      do {
-        k = generateKey();
+      let k;
+      if (customKeyInput) {
+        k = customKeyInput;
+        if (!k.startsWith('MNTHNNNN-')) {
+          k = 'MNTHNNNN-' + k;
+        }
+        k = k.replace(/[^A-Z0-9-]/g, '').slice(0, 36);
         const { rows } = await client.query('SELECT id FROM keys WHERE key_string=$1', [k]);
-        if (!rows.length) break;
-        attempts++;
-      } while (attempts < 20);
+        if (rows.length) {
+          await client.query('ROLLBACK');
+          return res.json({ ok: false, error: `Key '${k}' already exists. Choose a different custom key string.` });
+        }
+      } else {
+        let attempts = 0;
+        do {
+          k = generateKey();
+          const { rows } = await client.query('SELECT id FROM keys WHERE key_string=$1', [k]);
+          if (!rows.length) break;
+          attempts++;
+        } while (attempts < 20);
+      }
 
       const { rows: ins } = await client.query(
         'INSERT INTO keys (key_string, plan, duration_minutes, max_devices, note) VALUES ($1,$2,$3,$4,$5) RETURNING id',
@@ -293,7 +378,7 @@ app.post('/api/keys/generate', adminAuth, async (req, res) => {
       );
       await client.query(
         'INSERT INTO key_logs (key_id, key_string, action, note) VALUES ($1,$2,$3,$4)',
-        [ins[0].id, k, 'generated', `Plan:${plan} Duration:${durationMinutes}min MaxDevices:${maxDevices}`]
+        [ins[0].id, k, 'generated', `Plan:${plan} Duration:${durationMinutes}min MaxDevices:${maxDevices}${customKeyInput ? ' (Custom Key)' : ''}`]
       );
       keys.push(k);
     }
@@ -302,9 +387,43 @@ app.post('/api/keys/generate', adminAuth, async (req, res) => {
   } catch (e) {
     await client.query('ROLLBACK');
     console.error('[generate]', e.message);
-    res.json({ ok: false, error: 'Generation failed' });
+    res.json({ ok: false, error: 'Generation failed: ' + e.message });
   } finally {
     client.release();
+  }
+});
+
+/** POST /api/keys/unbind - Unbind one or all devices from a key */
+app.post('/api/keys/unbind', adminAuth, async (req, res) => {
+  const { keyId, deviceId, adminName = 'Admin' } = req.body;
+  if (!keyId) return res.json({ ok: false, error: 'Missing keyId' });
+
+  try {
+    const { rows } = await pool.query('SELECT * FROM keys WHERE id=$1', [keyId]);
+    const rec = rows[0];
+    if (!rec) return res.json({ ok: false, error: 'Key not found' });
+
+    if (deviceId) {
+      // Unbind specific device
+      await pool.query('DELETE FROM key_devices WHERE key_id=$1 AND device_id=$2', [keyId, String(deviceId).trim()]);
+      await pool.query('DELETE FROM key_sessions WHERE key_id=$1 AND device_id=$2', [keyId, String(deviceId).trim()]);
+    } else {
+      // Unbind all devices
+      await pool.query('DELETE FROM key_devices WHERE key_id=$1', [keyId]);
+      await pool.query('DELETE FROM key_sessions WHERE key_id=$1', [keyId]);
+    }
+
+    // Recalculate remaining device count
+    const { rows: cnt } = await pool.query('SELECT COUNT(*) AS c FROM key_devices WHERE key_id=$1', [keyId]);
+    const newCount = parseInt(cnt[0]?.c || 0);
+    await pool.query('UPDATE keys SET device_count=$1 WHERE id=$2', [newCount, keyId]);
+
+    await logAction(keyId, rec.key_string, 'unbound', adminName, deviceId ? `Device unbound: ${deviceId}` : 'All devices unbound');
+
+    return res.json({ ok: true, deviceCount: newCount, maxDevices: rec.max_devices });
+  } catch (e) {
+    console.error('[unbind]', e.message);
+    return res.json({ ok: false, error: 'DB error: ' + e.message });
   }
 });
 
@@ -347,7 +466,7 @@ app.get('/api/keys/stats', adminAuth, async (req, res) => {
 
 /** POST /api/keys/status */
 app.post('/api/keys/status', adminAuth, async (req, res) => {
-  const { keyId, action, adminName = 'Admin', note = '', extendDays = 0 } = req.body;
+  const { keyId, action, adminName = 'Admin', note = '', extendDays = 0, deltaMinutes, setExpiry } = req.body;
 
   try {
     const { rows } = await pool.query('SELECT * FROM keys WHERE id=$1', [keyId]);
@@ -384,29 +503,60 @@ app.post('/api/keys/status', adminAuth, async (req, res) => {
       return res.json({ ok: true });
     }
 
-    if (action === 'extend') {
-      const days = parseFloat(extendDays);
-      if (!days || days <= 0) return res.json({ ok: false, error: 'extendDays must be > 0' });
-      const extMs = days * 24 * 3600 * 1000;
+    // Time Adjustment (Add, Decrease, or Set Expiry)
+    if (action === 'adjust_time' || action === 'extend' || action === 'decrease') {
+      let dMin = 0;
+      if (deltaMinutes !== undefined) {
+        dMin = parseInt(deltaMinutes) || 0;
+      } else if (extendDays !== undefined) {
+        dMin = Math.round(parseFloat(extendDays || 0) * 1440);
+        if (action === 'decrease') dMin = -Math.abs(dMin);
+      }
+
+      if (setExpiry) {
+        const targetDate = new Date(setExpiry);
+        if (isNaN(targetDate.getTime())) return res.json({ ok: false, error: 'Invalid expiry date format' });
+        
+        if (rec.status === 'paused') {
+          const newRemaining = Math.max(0, Math.floor((targetDate.getTime() - now.getTime()) / 1000));
+          await pool.query('UPDATE keys SET paused_remaining_seconds=$1 WHERE id=$2', [newRemaining, keyId]);
+        } else {
+          const st = targetDate <= now ? 'expired' : (rec.status === 'inactive' ? 'active' : rec.status);
+          await pool.query(
+            "UPDATE keys SET expires_at=$1, status=$2 WHERE id=$3",
+            [targetDate, st, keyId]
+          );
+        }
+        await logAction(keyId, rec.key_string, 'adjusted_time', adminName, `Set expiry to ${targetDate.toISOString()}`);
+        return res.json({ ok: true });
+      }
+
+      if (dMin === 0) return res.json({ ok: false, error: 'No time change specified' });
+      const deltaMs = dMin * 60 * 1000;
 
       if (rec.status === 'paused') {
-        const newRemaining = (rec.paused_remaining_seconds || 0) + Math.floor(days * 24 * 3600);
+        const currentSecs = rec.paused_remaining_seconds || 0;
+        const newRemaining = Math.max(0, currentSecs + Math.floor(dMin * 60));
         await pool.query('UPDATE keys SET paused_remaining_seconds=$1 WHERE id=$2', [newRemaining, keyId]);
       } else {
         const base = rec.expires_at && new Date(rec.expires_at) > now ? new Date(rec.expires_at) : now;
-        const newExpiry = new Date(base.getTime() + extMs);
+        const newExpiry = new Date(base.getTime() + deltaMs);
+        const newStatus = newExpiry <= now ? 'expired' : (rec.status === 'inactive' ? 'active' : rec.status);
         await pool.query(
-          "UPDATE keys SET expires_at=$1, status=CASE WHEN status IN ('expired','inactive') THEN 'active' ELSE status END WHERE id=$2",
-          [newExpiry, keyId]
+          "UPDATE keys SET expires_at=$1, status=$2 WHERE id=$3",
+          [newExpiry, newStatus, keyId]
         );
       }
-      await logAction(keyId, rec.key_string, 'extended', adminName, `+${days}d`);
+
+      const sign = dMin > 0 ? '+' : '';
+      await logAction(keyId, rec.key_string, 'adjusted_time', adminName, `${sign}${dMin}m (${(dMin/1440).toFixed(2)}d)`);
       return res.json({ ok: true });
     }
 
     if (action === 'delete') {
       await pool.query('DELETE FROM key_devices WHERE key_id=$1', [keyId]);
       await pool.query('DELETE FROM key_logs WHERE key_id=$1', [keyId]);
+      await pool.query('DELETE FROM key_sessions WHERE key_id=$1', [keyId]);
       await pool.query('DELETE FROM keys WHERE id=$1', [keyId]);
       return res.json({ ok: true });
     }
