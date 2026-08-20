@@ -175,8 +175,8 @@
 
     if (!name) { setMsg('login-msg', 'Please enter your name.', false); return; }
 
-    if (!/^MNTHNNNN-[A-Z0-9_-]{2,30}$/i.test(key)) {
-      setMsg('login-msg', 'Invalid key format (e.g. MNTHNNNN-XXXX-XXXX-XXXX)', false);
+    if (!key || key.length < 2) {
+      setMsg('login-msg', 'Please enter your license key.', false);
       return;
     }
 

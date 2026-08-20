@@ -268,8 +268,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const key      = String(msg.key || '').trim().toUpperCase();
       const userName = String(msg.userName || msg.name || 'User').trim().slice(0, 64);
 
-      if (!/^MNTHNNNN-[A-Z0-9_-]{2,30}$/i.test(key)) {
-        sendResponse({ ok: false, status: 'invalid', error: 'Invalid key format (e.g. MNTHNNNN-XXXX-XXXX-XXXX)', message: 'Invalid key format' });
+      if (!key || key.length < 2) {
+        sendResponse({ ok: false, status: 'invalid', error: 'Please enter a valid license key.', message: 'Please enter a valid key' });
         return;
       }
 

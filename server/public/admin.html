@@ -378,43 +378,70 @@ tr:last-child td{border-bottom:none}
           <div class="form-group" style="margin:0">
             <label>Plan / Tier</label>
             <select id="gen-plan" class="form-control filter-select" style="width:100%" onchange="onPlanChange()">
-              <option value="trial">30-Min Trial</option>
-              <option value="1d">1 Day</option>
-              <option value="3d">3 Days</option>
-              <option value="7d" selected>7 Days</option>
-              <option value="15d">15 Days</option>
-              <option value="1m">1 Month</option>
-              <option value="3m">3 Months</option>
-              <option value="6m">6 Months</option>
-              <option value="1y">1 Year</option>
-              <option value="custom">⚙ Custom Time (Days/Hours/Min)</option>
+              <optgroup label="⏱️ Free Trial & Quick Test">
+                <option value="10m">10-Min Quick Test</option>
+                <option value="trial">30-Min Trial</option>
+                <option value="1h">1-Hour Trial</option>
+                <option value="2h">2-Hour Trial</option>
+                <option value="6h">6-Hour Trial</option>
+                <option value="12h">12-Hour Trial</option>
+              </optgroup>
+              <optgroup label="📅 Standard Plans">
+                <option value="1d">1 Day</option>
+                <option value="3d">3 Days</option>
+                <option value="7d" selected>7 Days</option>
+                <option value="15d">15 Days</option>
+                <option value="1m">1 Month</option>
+                <option value="3m">3 Months</option>
+                <option value="6m">6 Months</option>
+                <option value="1y">1 Year</option>
+              </optgroup>
+              <optgroup label="⚙️ Custom Duration">
+                <option value="custom">⚙ Custom Time (Exact Days/Hours/Min)</option>
+              </optgroup>
             </select>
             <div class="preset-pills">
-              <button type="button" class="pill-btn active" onclick="selectPresetPlan('7d')">7 Days</button>
+              <button type="button" class="pill-btn" onclick="selectPresetPlan('trial')">⏱ 30m Trial</button>
+              <button type="button" class="pill-btn" onclick="selectPresetPlan('1h')">⏱ 1h Trial</button>
+              <button type="button" class="pill-btn" onclick="selectPresetPlan('2h')">⏱ 2h Trial</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('1d')">1 Day</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('3d')">3 Days</button>
+              <button type="button" class="pill-btn active" onclick="selectPresetPlan('7d')">7 Days</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('1m')">1 Month</button>
               <button type="button" class="pill-btn" onclick="selectPresetPlan('1y')">1 Year</button>
-              <button type="button" class="pill-btn" onclick="selectPresetPlan('custom')">Custom Time</button>
+              <button type="button" class="pill-btn" onclick="selectPresetPlan('custom')">⚙ Custom Time</button>
             </div>
           </div>
 
           <!-- Custom Time Breakdown (Days, Hours, Minutes) -->
           <div class="form-group" style="margin:0;display:none" id="custom-days-row">
-            <label>Custom Duration</label>
+            <label>Custom Duration (Exact Time)</label>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
-              <input type="number" id="gen-custom-days" class="form-control" value="14" min="0" placeholder="Days" title="Days"/>
-              <input type="number" id="gen-custom-hours" class="form-control" value="0" min="0" max="23" placeholder="Hours" title="Hours"/>
+              <input type="number" id="gen-custom-days" class="form-control" value="0" min="0" placeholder="Days" title="Days"/>
+              <input type="number" id="gen-custom-hours" class="form-control" value="2" min="0" max="23" placeholder="Hours" title="Hours"/>
               <input type="number" id="gen-custom-minutes" class="form-control" value="0" min="0" max="59" placeholder="Min" title="Minutes"/>
             </div>
-            <div style="font-size:10.5px;color:var(--text3);margin-top:4px">Enter exact days, hours, and minutes</div>
+            <div class="preset-pills" style="margin-top:6px">
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,0,10)">10m</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,0,30)">30m</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,1,0)">1h</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,2,0)">2h</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,6,0)">6h</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(0,12,0)">12h</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(1,0,0)">1d</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(2,0,0)">2d</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(3,0,0)">3d</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(7,0,0)">7d</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(14,0,0)">14d</button>
+              <button type="button" class="pill-btn" onclick="setCustomDuration(30,0,0)">30d</button>
+            </div>
           </div>
 
           <!-- Custom Key Name -->
           <div class="form-group" style="margin:0">
             <label>Custom Key Code (Optional)</label>
-            <input type="text" id="gen-custom-key" class="form-control" placeholder="e.g. VIP-ACCESS-01"/>
-            <div style="font-size:10.5px;color:var(--text3);margin-top:4px">Leave empty for auto-generated key</div>
+            <input type="text" id="gen-custom-key" class="form-control" placeholder="e.g. VIP, VIP-ACCESS, GOLD-01"/>
+            <div style="font-size:10.5px;color:var(--text3);margin-top:4px">Any custom key length supported (e.g. VIP or PRO-123)</div>
           </div>
 
           <div class="form-group" style="margin:0">
@@ -1070,6 +1097,11 @@ function selectPresetPlan(plan) {
 function onPlanChange() {
   const plan = document.getElementById('gen-plan').value;
   document.getElementById('custom-days-row').style.display = plan === 'custom' ? '' : 'none';
+}
+function setCustomDuration(d, h, m) {
+  document.getElementById('gen-custom-days').value = d;
+  document.getElementById('gen-custom-hours').value = h;
+  document.getElementById('gen-custom-minutes').value = m;
 }
 
 /* ── Generate ── */

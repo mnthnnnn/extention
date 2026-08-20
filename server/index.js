@@ -352,12 +352,12 @@ app.post('/api/keys/generate', adminAuth, async (req, res) => {
     for (let i = 0; i < n; i++) {
       let k;
       if (customKeyInput) {
-        k = customKeyInput;
-        if (!k.startsWith('MNTHNNNN-')) {
-          k = 'MNTHNNNN-' + k;
+        k = customKeyInput.replace(/[^A-Z0-9_-]/g, '').slice(0, 48);
+        if (k.length < 2) {
+          await client.query('ROLLBACK');
+          return res.json({ ok: false, error: 'Custom key must be at least 2 characters long.' });
         }
-        k = k.replace(/[^A-Z0-9-]/g, '').slice(0, 36);
-        const { rows } = await client.query('SELECT id FROM keys WHERE key_string=$1', [k]);
+        const { rows } = await client.query('SELECT id FROM keys WHERE UPPER(key_string)=UPPER($1)', [k]);
         if (rows.length) {
           await client.query('ROLLBACK');
           return res.json({ ok: false, error: `Key '${k}' already exists. Choose a different custom key string.` });

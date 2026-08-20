@@ -1192,7 +1192,7 @@
         setTimeout(() => (nameIn.style.borderColor = ""), 1200);
         return;
       }
-      if (!/^MNTHNNNN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(key)) {
+      if (!key || key.length < 2) {
         keyIn.focus();
         keyIn.style.borderColor = "#f85149";
         setTimeout(() => (keyIn.style.borderColor = ""), 1200);
