@@ -6,7 +6,7 @@
  */
 
 // ── CONFIG — Serverless Backend URL ─────────────────────────────────────────
-const DEFAULT_VPS_URL = 'https://mnthnnnn-keys.vercel.app';
+const DEFAULT_VPS_URL = 'https://extention-xi.vercel.app';
 
 async function getVpsUrl() {
   return new Promise(resolve => {

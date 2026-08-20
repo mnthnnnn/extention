@@ -219,9 +219,7 @@ tr:last-child td{border-bottom:none}
 #toast.ok{border-left:3px solid var(--green)}
 #toast.err{border-left:3px solid var(--red)}
 /* ── Page Loader ── */
-#page-loader{position:fixed;inset:0;background:var(--bg);display:flex;
-  align-items:center;justify-content:center;z-index:500;transition:opacity .3s}
-#page-loader.hidden{opacity:0;pointer-events:none}
+#page-loader{display:none!important}
 .dot-pulse{display:flex;gap:6px}
 .dot-pulse span{width:8px;height:8px;border-radius:50%;background:var(--accent);
   animation:dotPulse 1.2s ease-in-out infinite}
@@ -524,7 +522,14 @@ tr:last-child td{border-bottom:none}
 
 <script>
 /* ── Config & State ── */
-let API = localStorage.getItem('mnth_api_url') || window.location.origin;
+let storedApi = localStorage.getItem('mnth_api_url');
+if (storedApi && (storedApi.includes('onrender.com') || storedApi.includes('localhost:3000'))) {
+  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    localStorage.removeItem('mnth_api_url');
+    storedApi = null;
+  }
+}
+let API = storedApi || window.location.origin;
 let adminPw = '';
 let allKeys = [];
 let filteredKeys = [];
@@ -539,7 +544,7 @@ let sortDir = -1; // -1 = desc, 1 = asc
 
 /* ── API URL Setup ── */
 function checkApiUrl() {
-  if (!API) {
+  if (!API || API.includes('onrender.com')) {
     API = window.location.origin;
   }
   return true;
