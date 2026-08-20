@@ -7,7 +7,7 @@
   if (window.__trivisFloatingUI__) return;
   window.__trivisFloatingUI__ = true;
 
-  const ACCENT = "#7c3aed";
+  const ACCENT = "#ec4899";
   const STORAGE_POS = "trivis_fab_pos";
   const INSTAGRAM_URL = "https://instagram.com/mnthnnnn";
 
@@ -119,13 +119,13 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: linear-gradient(145deg, #13111f 0%, #0b0a14 100%);
-      border: 1px solid rgba(124,58,237,0.5);
+      background: linear-gradient(145deg, #160d19 0%, #06060a 100%);
+      border: 1px solid rgba(236,72,153,0.5);
       box-shadow:
-        0 0 0 1px rgba(0,0,0,0.4),
-        0 8px 28px rgba(0,0,0,0.55),
-        0 0 20px rgba(124,58,237,0.2),
-        inset 0 1px 0 rgba(255,255,255,0.07);
+        0 0 0 1px rgba(0,0,0,0.5),
+        0 8px 28px rgba(0,0,0,0.65),
+        0 0 22px rgba(236,72,153,0.3),
+        inset 0 1px 0 rgba(255,255,255,0.08);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -139,25 +139,25 @@
     #trivis-fab:hover {
       border-color: ${ACCENT};
       box-shadow:
-        0 0 0 1px rgba(0,0,0,0.4),
-        0 10px 32px rgba(0,0,0,0.6),
-        0 0 28px rgba(124,58,237,0.45),
-        inset 0 1px 0 rgba(255,255,255,0.09);
+        0 0 0 1px rgba(0,0,0,0.5),
+        0 10px 32px rgba(0,0,0,0.7),
+        0 0 30px rgba(236,72,153,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.1);
     }
     #trivis-fab:active { cursor: grabbing; }
     #trivis-fab.dragging {
       cursor: grabbing;
       transition: none;
       box-shadow:
-        0 0 0 1px rgba(0,0,0,0.5),
-        0 16px 40px rgba(0,0,0,0.7),
-        0 0 32px rgba(124,58,237,0.5);
+        0 0 0 1px rgba(0,0,0,0.6),
+        0 16px 40px rgba(0,0,0,0.8),
+        0 0 36px rgba(236,72,153,0.6);
     }
     #trivis-fab .fab-icon {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      background: linear-gradient(135deg, #f472b6, #db2777);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -167,7 +167,7 @@
       font-weight: 800;
       color: #fff;
       letter-spacing: -0.5px;
-      box-shadow: 0 2px 8px rgba(124,58,237,0.4);
+      box-shadow: 0 2px 10px rgba(236,72,153,0.5);
     }
     #trivis-fab .trivis-dot {
       position: absolute;
@@ -177,17 +177,17 @@
       height: 8px;
       border-radius: 50%;
       background: #3a3a55;
-      box-shadow: 0 0 0 2px #0b0a14;
+      box-shadow: 0 0 0 2px #06060a;
       transition: background 0.3s, box-shadow 0.3s;
     }
     #trivis-fab.licensed .trivis-dot {
-      background: #3fb950;
-      box-shadow: 0 0 0 2px #0b0a14, 0 0 10px rgba(63,185,80,0.7);
+      background: #10b981;
+      box-shadow: 0 0 0 2px #06060a, 0 0 10px rgba(16,185,129,0.7);
       animation: trivis-pulse 2s ease infinite;
     }
     @keyframes trivis-pulse {
-      0%, 100% { box-shadow: 0 0 0 2px #0b0a14, 0 0 8px rgba(63,185,80,0.55); }
-      50% { box-shadow: 0 0 0 2px #0b0a14, 0 0 14px rgba(63,185,80,0.9); }
+      0%, 100% { box-shadow: 0 0 0 2px #06060a, 0 0 8px rgba(16,185,129,0.55); }
+      50% { box-shadow: 0 0 0 2px #06060a, 0 0 14px rgba(16,185,129,0.9); }
     }
 
     /* PANEL */
@@ -199,14 +199,14 @@
       overflow: hidden;
       display: none;
       flex-direction: column;
-      background: linear-gradient(180deg, #0f0d1a 0%, #09080f 100%);
-      border: 1px solid rgba(124,58,237,0.28);
+      background: linear-gradient(180deg, #0d0b16 0%, #06060a 100%);
+      border: 1px solid rgba(236,72,153,0.3);
       border-radius: 18px;
       box-shadow:
-        0 24px 64px rgba(0,0,0,0.7),
-        0 0 0 1px rgba(124,58,237,0.12),
-        0 0 40px rgba(124,58,237,0.1);
-      color: #f0f0f0;
+        0 24px 64px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(236,72,153,0.15),
+        0 0 45px rgba(236,72,153,0.15);
+      color: #f8fafc;
       transform-origin: bottom right;
     }
     #trivis-panel.open {
@@ -225,7 +225,7 @@
       justify-content: space-between;
       padding: 12px 12px 10px;
       border-bottom: 1px solid rgba(255,255,255,0.06);
-      background: linear-gradient(180deg, rgba(124,58,237,0.1) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(236,72,153,0.12) 0%, transparent 100%);
     }
     .tv-hd-left {
       display: flex;
@@ -236,7 +236,7 @@
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      background: linear-gradient(135deg, #f472b6, #db2777);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -245,7 +245,7 @@
       font-weight: 800;
       color: #fff;
       letter-spacing: -0.3px;
-      box-shadow: 0 0 12px rgba(124,58,237,0.4);
+      box-shadow: 0 0 12px rgba(236,72,153,0.45);
       flex-shrink: 0;
     }
     .tv-hd-title {
@@ -257,7 +257,7 @@
     }
     .tv-hd-sub {
       font-size: 10px;
-      color: #7a7a9a;
+      color: #94a3b8;
       margin-top: 1px;
       font-weight: 500;
     }
@@ -281,8 +281,8 @@
       transition: all 0.18s ease;
     }
     .tv-icon-btn:hover {
-      background: rgba(124,58,237,0.18);
-      border-color: rgba(124,58,237,0.45);
+      background: rgba(236,72,153,0.18);
+      border-color: rgba(236,72,153,0.45);
       color: #fff;
     }
     .tv-icon-btn.close:hover {
@@ -291,18 +291,48 @@
       color: #f85149;
     }
 
+    /* UPPER RESTRICTION BANNER */
+    .tv-upper-restriction {
+      background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(219,39,119,0.08));
+      border-bottom: 1px solid rgba(236,72,153,0.3);
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #fbcfe8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+    .tv-upper-restriction strong {
+      color: #fff;
+      font-weight: 800;
+    }
+    .tv-upper-restriction .tag {
+      background: rgba(236,72,153,0.35);
+      border: 1px solid rgba(236,72,153,0.5);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
     /* TIMER BAR */
     .tv-timer {
       text-align: center;
       padding: 10px 12px 8px;
       border-bottom: 1px solid rgba(255,255,255,0.05);
-      background: rgba(124,58,237,0.04);
+      background: rgba(236,72,153,0.05);
     }
     .tv-timer-label {
       font-size: 9px;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: #6e6e8e;
+      color: #8a8aab;
       font-weight: 600;
       margin-bottom: 3px;
     }
@@ -311,16 +341,16 @@
       font-size: 18px;
       font-weight: 600;
       letter-spacing: 0.08em;
-      color: #a78bfa;
-      text-shadow: 0 0 18px rgba(124,58,237,0.55);
+      color: #f472b6;
+      text-shadow: 0 0 18px rgba(236,72,153,0.55);
       font-variant-numeric: tabular-nums;
       animation: tv-timer-glow 2.4s ease-in-out infinite;
     }
     .tv-timer-value.expired { color: #f85149; text-shadow: 0 0 18px rgba(248,81,73,0.55); }
     .tv-timer-value.warning { color: #f59e0b; text-shadow: 0 0 18px rgba(245,158,11,0.55); }
     @keyframes tv-timer-glow {
-      0%, 100% { text-shadow: 0 0 14px rgba(124,58,237,0.4); }
-      50% { text-shadow: 0 0 24px rgba(124,58,237,0.7); }
+      0%, 100% { text-shadow: 0 0 14px rgba(236,72,153,0.4); }
+      50% { text-shadow: 0 0 24px rgba(236,72,153,0.75); }
     }
 
     /* BODY */
@@ -332,7 +362,7 @@
       flex-direction: column;
       gap: 11px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(221,13,16,0.35) transparent;
+      scrollbar-color: rgba(236,72,153,0.35) transparent;
     }
 
     /* FORM */
@@ -341,7 +371,7 @@
       font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #8a8aaa;
+      color: #8a8aab;
       margin-bottom: 5px;
       font-weight: 600;
     }
@@ -350,8 +380,8 @@
       padding: 11px 12px;
       border-radius: 11px;
       border: 1px solid rgba(255,255,255,0.09);
-      background: #100e1c;
-      color: #f0f0f0;
+      background: #12101f;
+      color: #f8fafc;
       font-size: 13px;
       outline: none;
       margin-bottom: 11px;
@@ -360,7 +390,7 @@
     }
     .tv-form input:focus {
       border-color: ${ACCENT};
-      box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
+      box-shadow: 0 0 0 3px rgba(236,72,153,0.25);
     }
     .tv-form .key-input {
       letter-spacing: 0.07em;
@@ -373,7 +403,7 @@
       padding: 12px;
       border: none;
       border-radius: 11px;
-      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
       color: #fff;
       font-weight: 700;
       font-size: 13.5px;
@@ -382,11 +412,11 @@
       position: relative;
       overflow: hidden;
       transition: transform 0.12s, box-shadow 0.2s, opacity 0.15s;
-      box-shadow: 0 4px 16px rgba(124,58,237,0.4);
+      box-shadow: 0 4px 18px rgba(236,72,153,0.45);
       font-family: Inter, system-ui, sans-serif;
     }
     .tv-btn:hover {
-      box-shadow: 0 6px 22px rgba(124,58,237,0.58);
+      box-shadow: 0 6px 24px rgba(236,72,153,0.65);
       transform: translateY(-1px);
     }
     .tv-btn:active { transform: translateY(0) scale(0.98); }
@@ -407,7 +437,7 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      border: 2px solid rgba(124,58,237,0.2);
+      border: 2px solid rgba(236,72,153,0.25);
       border-top-color: ${ACCENT};
       animation: tv-spin 0.85s linear infinite;
     }
@@ -418,7 +448,7 @@
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #c4b5fd;
+      color: #f472b6;
       text-align: center;
       min-height: 18px;
       animation: tv-text-in 0.35s ease;
@@ -434,13 +464,13 @@
 
     /* CARDS */
     .tv-card {
-      background: rgba(124,58,237,0.04);
-      border: 1px solid rgba(124,58,237,0.12);
+      background: rgba(236,72,153,0.04);
+      border: 1px solid rgba(236,72,153,0.15);
       border-radius: 13px;
       padding: 12px;
       transition: border-color 0.2s;
     }
-    .tv-card:hover { border-color: rgba(124,58,237,0.28); }
+    .tv-card:hover { border-color: rgba(236,72,153,0.32); }
     .tv-card-hd {
       display: flex;
       align-items: center;
@@ -451,7 +481,7 @@
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #7a7a9a;
+      color: #8a8aab;
       font-weight: 700;
     }
     .tv-refresh {
@@ -468,8 +498,8 @@
       transition: all 0.2s;
     }
     .tv-refresh:hover {
-      background: rgba(124,58,237,0.18);
-      border-color: rgba(124,58,237,0.45);
+      background: rgba(236,72,153,0.18);
+      border-color: rgba(236,72,153,0.45);
       color: #fff;
     }
     .tv-refresh.spin svg { animation: tv-spin 0.7s linear; }
@@ -497,7 +527,7 @@
     }
     .tv-sync-hint {
       font-size: 11px;
-      color: #5a5a7a;
+      color: #7a7a9a;
       margin-top: 5px;
       line-height: 1.4;
     }
@@ -528,8 +558,8 @@
 
     /* WELCOME BANNER */
     .tv-welcome {
-      background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(124,58,237,0.06));
-      border: 1px solid rgba(124,58,237,0.22);
+      background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(236,72,153,0.05));
+      border: 1px solid rgba(236,72,153,0.25);
       border-radius: 13px;
       padding: 12px 14px;
       text-align: center;
@@ -543,7 +573,7 @@
     }
     .tv-welcome-sub {
       font-size: 11px;
-      color: #a78bfa;
+      color: #f472b6;
       font-weight: 500;
     }
 
@@ -573,9 +603,9 @@
     }
     .tv-wm-btn:active { transform: translateY(0) scale(0.98); }
     .tv-wm-btn.sent {
-      border-color: rgba(124,58,237,0.35);
-      background: rgba(124,58,237,0.1);
-      color: #a78bfa;
+      border-color: rgba(236,72,153,0.35);
+      background: rgba(236,72,153,0.1);
+      color: #f472b6;
     }
     .tv-wm-btn.sent:hover { transform: none; cursor: default; }
 
@@ -598,6 +628,62 @@
       transform: translateY(-1px);
     }
 
+    /* PAUSED CARD */
+    .tv-paused-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 13px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .tv-paused-icon {
+      font-size: 34px;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+    .tv-paused-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f59e0b;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .tv-paused-msg {
+      font-size: 11.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-word;
+    }
+    .tv-check-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+    .tv-check-btn:hover {
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45);
+      transform: translateY(-1px);
+    }
+    .tv-check-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
     /* FOOTER SOCIAL */
     .tv-social {
       display: flex;
@@ -610,18 +696,18 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(124,58,237,0.07);
-      border: 1px solid rgba(124,58,237,0.18);
+      background: rgba(236,72,153,0.08);
+      border: 1px solid rgba(236,72,153,0.2);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #b0b0cc;
+      color: #cbd5e1;
       text-decoration: none;
       transition: all 0.18s;
     }
     .tv-social a:hover {
-      background: rgba(124,58,237,0.2);
-      border-color: rgba(124,58,237,0.5);
+      background: rgba(236,72,153,0.22);
+      border-color: rgba(236,72,153,0.55);
       color: #fff;
       transform: translateY(-2px);
     }
@@ -629,7 +715,7 @@
     .tv-foot {
       text-align: center;
       font-size: 10px;
-      color: #4a4a6a;
+      color: #64748b;
       letter-spacing: 0.04em;
       padding-bottom: 2px;
       font-family: Inter, sans-serif;
@@ -637,9 +723,17 @@
     }
   `;
 
-  // ---------- DOM ----------
+  // ---------- DOM (Closed Shadow Root for 100% Stealth) ----------
+  const host = el("div", { id: "m_" + Math.random().toString(36).slice(2, 9) });
+  const shadow = host.attachShadow ? host.attachShadow({ mode: "closed" }) : host;
+
+  function getUI(id) {
+    if (shadow && shadow.getElementById) return shadow.getElementById(id);
+    return document.getElementById(id);
+  }
+
   const style = el("style", { html: css });
-  document.documentElement.appendChild(style);
+  shadow.appendChild(style);
 
   const root = el("div", { id: "trivis-fab-root" });
   const fab = el("div", { id: "trivis-fab", title: "mnthnnnn" });
@@ -677,6 +771,15 @@
   ]);
   panel.appendChild(hd);
 
+  // Upper Restriction Banner right under header
+  const upperRestriction = el("div", { className: "tv-upper-restriction" }, [
+    el("span", { className: "tag", text: "RESTRICTION" }),
+    el("div", {
+      html: "<strong>1. Account Requirement:</strong> Balance must have <strong>minimum 1 credit</strong> available.<br><strong>2. Access Requirement:</strong> Open <strong>Lovable.dev</strong> website to access extension power. Click the floating pop-up to enter key!"
+    })
+  ]);
+  panel.appendChild(upperRestriction);
+
   // Timer (only visible when licensed)
   const timerWrap = el("div", { className: "tv-timer", id: "tv-timer", style: { display: "none" } }, [
     el("div", { className: "tv-timer-label", text: "License expires in" }),
@@ -689,7 +792,8 @@
 
   root.appendChild(fab);
   root.appendChild(panel);
-  document.documentElement.appendChild(root);
+  shadow.appendChild(root);
+  document.documentElement.appendChild(host);
 
   // ---------- state ----------
   let licensed = false;
@@ -836,7 +940,7 @@
   // ---------- project status ----------
   function updateProjectStatus() {
     projectName = detectProject();
-    const node = document.getElementById("tv-sync-status");
+    const node = getUI("tv-sync-status");
     if (!node) return;
     if (!projectName) {
       syncOk = false;
@@ -858,7 +962,10 @@
     ]);
     body.appendChild(seq);
 
-    if (!licensed) {
+    if (statusData && statusData.status === 'paused') {
+      timerWrap.style.display = "none";
+      renderPaused();
+    } else if (!licensed) {
       timerWrap.style.display = "none";
       renderLicenseForm();
     } else {
@@ -868,8 +975,74 @@
     }
   }
 
+  function renderPaused() {
+    const sub = getUI("tv-hd-sub");
+    if (sub) sub.textContent = "Subscription Paused";
+
+    const pBox = el("div", { className: "tv-paused-box" });
+    pBox.appendChild(el("div", { className: "tv-paused-icon", text: "⏸️" }));
+    pBox.appendChild(el("div", { className: "tv-paused-title", text: "Subscription Paused" }));
+    const msgText = (statusData && statusData.message) || "This subscription has been stopped by Admin. Contact support to resume.";
+    pBox.appendChild(el("div", { className: "tv-paused-msg", text: msgText }));
+
+    const checkBtn = el("button", {
+      className: "tv-check-btn",
+      type: "button",
+      text: "🔄 Check Live Status",
+      onClick: async () => {
+        checkBtn.disabled = true;
+        checkBtn.textContent = "Checking status…";
+        const res = await send({ type: "TRIVIS_STATUS", forceRefresh: true });
+        checkBtn.disabled = false;
+        checkBtn.textContent = "🔄 Check Live Status";
+        if (res && res.ok && res.status === 'active') {
+          licensed = true;
+          statusData = res;
+          fab.classList.add("licensed");
+          startCountdown();
+          renderBody();
+        } else if (res && res.status === 'paused') {
+          statusData = res;
+          renderBody();
+        } else {
+          licensed = false;
+          statusData = null;
+          fab.classList.remove("licensed");
+          stopCountdown();
+          renderBody();
+        }
+      }
+    });
+    pBox.appendChild(checkBtn);
+    body.appendChild(pBox);
+
+    const logoutBtn = el("button", {
+      className: "tv-logout",
+      type: "button",
+      text: "LOGOUT / USE DIFFERENT KEY",
+      onClick: async () => {
+        await send({ type: "TRIVIS_LOGOUT" });
+        licensed = false;
+        statusData = null;
+        fab.classList.remove("licensed");
+        stopCountdown();
+        renderBody();
+      }
+    });
+    body.appendChild(logoutBtn);
+
+    // Support link
+    body.appendChild(
+      el("div", { className: "tv-social", style: { marginTop: "12px" } }, [
+        el("a", { href: INSTAGRAM_URL, target: "_blank", rel: "noopener noreferrer", title: "Instagram @mnthnnnn" }, [
+          el("span", { text: "Contact Support: @mnthnnnn", style: { fontSize: "11px", color: "#f472b6" } })
+        ])
+      ])
+    );
+  }
+
   function renderLicenseForm() {
-    const sub = document.getElementById("tv-hd-sub");
+    const sub = getUI("tv-hd-sub");
     if (sub) sub.textContent = "Activate to unlock";
 
     const form = el("div", { className: "tv-form", id: "tv-form" });
@@ -893,12 +1066,67 @@
 
     const btn = el("button", { className: "tv-btn", type: "button", id: "tv-activate", text: "ACTIVATE" });
     form.appendChild(btn);
+
+    const creditNotice = el("div", {
+      style: {
+        background: "rgba(236, 72, 153, 0.08)",
+        border: "1px solid rgba(236, 72, 153, 0.25)",
+        borderRadius: "11px",
+        padding: "10px 12px",
+        marginTop: "12px",
+        fontSize: "11.5px",
+        color: "#f472b6",
+        lineHeight: "1.45",
+        textAlign: "left"
+      },
+      html: "💳 <strong>Account Requirement:</strong> Make sure your Lovable.dev account balance has <strong>minimum 1 credit</strong> available to generate projects."
+    });
+    form.appendChild(creditNotice);
+
+    const accessNotice = el("div", {
+      style: {
+        background: "rgba(236, 72, 153, 0.04)",
+        border: "1px solid rgba(236, 72, 153, 0.18)",
+        borderRadius: "11px",
+        padding: "10px 12px",
+        marginTop: "8px",
+        fontSize: "11.5px",
+        color: "#cbd5e1",
+        lineHeight: "1.45",
+        textAlign: "left"
+      },
+      html: "🌐 <strong>Access Requirement:</strong> Open <strong>Lovable.dev</strong> website to access full extension power. Click on the floating pop-up to enter key!"
+    });
+    form.appendChild(accessNotice);
+
+    const reloadNoticeBtn = el("button", {
+      className: "tv-reload-btn",
+      type: "button",
+      style: {
+        width: "100%",
+        marginTop: "10px",
+        padding: "10px",
+        borderRadius: "10px",
+        border: "1px solid rgba(236, 72, 153, 0.4)",
+        background: "linear-gradient(135deg, #db2777, #9d174d)",
+        color: "#fff",
+        fontSize: "12px",
+        fontWeight: "700",
+        cursor: "pointer"
+      },
+      text: "🔄 Reload Site & Extension",
+      onClick: () => {
+        location.reload();
+      }
+    });
+    form.appendChild(reloadNoticeBtn);
+
     body.appendChild(form);
 
     const runSequence = (steps, onDone) => {
-      const formEl = document.getElementById("tv-form");
-      const seqEl = document.getElementById("tv-seq");
-      const textEl = document.getElementById("tv-seq-text");
+      const formEl = getUI("tv-form");
+      const seqEl = getUI("tv-seq");
+      const textEl = getUI("tv-seq-text");
       if (formEl) formEl.style.display = "none";
       if (seqEl) seqEl.classList.add("show");
 
@@ -949,8 +1177,8 @@
         ],
         async () => {
           const res = await send({ type: "TRIVIS_VALIDATE", key, name });
-          const textEl = document.getElementById("tv-seq-text");
-          const seqEl = document.getElementById("tv-seq");
+          const textEl = getUI("tv-seq-text");
+          const seqEl = getUI("tv-seq");
 
           if (res && res.ok) {
             if (textEl) {
@@ -973,7 +1201,7 @@
             }
             setTimeout(() => {
               if (seqEl) seqEl.classList.remove("show");
-              const formEl = document.getElementById("tv-form");
+              const formEl = getUI("tv-form");
               if (formEl) formEl.style.display = "";
               btn.disabled = false;
               if (textEl) textEl.style.color = "";
@@ -1019,7 +1247,7 @@
     const key = (statusData && statusData.key) || "—";
     const firstName = name.split(" ")[0];
 
-    const sub = document.getElementById("tv-hd-sub");
+    const sub = getUI("tv-hd-sub");
     if (sub) sub.textContent = `Hey, ${firstName} 👋`;
 
     // Welcome banner
@@ -1041,7 +1269,7 @@
         id: "tv-refresh-btn",
         html: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></svg>`,
         onClick: () => {
-          const btn = document.getElementById("tv-refresh-btn");
+          const btn = getUI("tv-refresh-btn");
           if (btn) btn.classList.add("spin");
           updateProjectStatus();
           updateLiveStats();
@@ -1142,6 +1370,39 @@
     );
     body.appendChild(licCard);
 
+    // Terms & Account Credit Card
+    const termsCard = el("div", { className: "tv-card" });
+    termsCard.appendChild(el("div", { className: "tv-card-title", text: "Account Requirement & Terms", style: { marginBottom: "6px" } }));
+    termsCard.appendChild(
+      el("div", {
+        style: { fontSize: "11.5px", color: "#f472b6", lineHeight: "1.5", textAlign: "left" },
+        html: "💳 <strong>Requirement:</strong> Make sure your Lovable.dev account balance has <strong>minimum 1 credit</strong> available to generate projects.<br>🌐 Open <strong>Lovable.dev</strong> to access full extension power.<br>🔄 If any error comes, reload Lovable site and extension."
+      })
+    );
+    termsCard.appendChild(
+      el("button", {
+        className: "tv-reload-btn",
+        type: "button",
+        style: {
+          width: "100%",
+          marginTop: "10px",
+          padding: "9px",
+          borderRadius: "9px",
+          border: "1px solid rgba(236, 72, 153, 0.4)",
+          background: "linear-gradient(135deg, #db2777, #9d174d)",
+          color: "#fff",
+          fontSize: "11.5px",
+          fontWeight: "700",
+          cursor: "pointer"
+        },
+        text: "🔄 Reload Site & Extension",
+        onClick: () => {
+          location.reload();
+        }
+      })
+    );
+    body.appendChild(termsCard);
+
     // Update initial live activity stats
     updateLiveStats();
 
@@ -1176,7 +1437,7 @@
         ])
       ])
     );
-    body.appendChild(el("div", { className: "tv-foot", text: "mnthnnnn's Extension" }));
+    body.appendChild(el("div", { className: "tv-foot", text: "mnthnnnn" }));
   }
 
   // ---------- watermark removal ----------
@@ -1273,11 +1534,11 @@
     const act = await send({ type: "TRIVIS_ACTIVITY" });
     if (!act || !act.ok) return;
 
-    const stEl = document.getElementById("tv-act-status");
-    const wrkEl = document.getElementById("tv-act-worked");
-    const lsEl = document.getElementById("tv-act-lastseen");
-    const devEl = document.getElementById("tv-lic-devices");
-    const chatEl = document.getElementById("tv-lic-chats");
+    const stEl = getUI("tv-act-status");
+    const wrkEl = getUI("tv-act-worked");
+    const lsEl = getUI("tv-act-lastseen");
+    const devEl = getUI("tv-lic-devices");
+    const chatEl = getUI("tv-lic-chats");
 
     if (stEl) stEl.textContent = act.isOnline ? "🟢 Online" : "🔴 Offline";
     if (wrkEl) wrkEl.textContent = formatDuration(act.totalSeconds);
@@ -1290,7 +1551,7 @@
   function startCountdown() {
     stopCountdown();
     const tick = () => {
-      const node = document.getElementById("tv-timer-val");
+      const node = getUI("tv-timer-val");
       // statusData can have expiresAt (from server) or expires_at (legacy)
       const expires = (statusData && (statusData.expiresAt || statusData.expires_at)) || null;
       if (node && expires) {
@@ -1332,12 +1593,46 @@
     place(pos.x, pos.y);
 
     const res = await send({ type: "TRIVIS_STATUS" });
-    if (res && res.ok) {
+    if (res && res.ok && res.status === 'active') {
       licensed = true;
       statusData = res;
       fab.classList.add("licensed");
       startCountdown();
+    } else if (res && res.status === 'paused') {
+      licensed = false;
+      statusData = res;
+      fab.classList.remove("licensed");
+      stopCountdown();
     }
+
+    // Real-time status change listener (0-lag immediate update)
+    try {
+      chrome.runtime.onMessage.addListener((msg) => {
+        if (msg?.type === "MNTH_STATUS_CHANGED") {
+          const was = licensed;
+          const prevSt = statusData ? statusData.status : null;
+          if (msg.status === "active") {
+            licensed = true;
+            statusData = msg;
+            fab.classList.add("licensed");
+            startCountdown();
+            if (panelOpen) renderBody();
+          } else if (msg.status === "paused") {
+            licensed = false;
+            statusData = { status: "paused", message: msg.message, pausedBy: msg.pausedBy };
+            fab.classList.remove("licensed");
+            stopCountdown();
+            if (panelOpen) renderBody();
+          } else {
+            licensed = false;
+            statusData = null;
+            fab.classList.remove("licensed");
+            stopCountdown();
+            if (panelOpen && (was || prevSt)) renderBody();
+          }
+        }
+      });
+    } catch (_) {}
 
     // SPA navigation / project switch detection
     let lastHref = location.href;
@@ -1353,28 +1648,40 @@
       }
     }, 2000);
 
+    // Fast live poll (checks every 4 seconds)
     setInterval(async () => {
       const r = await send({ type: "TRIVIS_STATUS" });
       if (r) {
         const was = licensed;
-        licensed = !!r.ok;
-        statusData = r;
-        if (licensed) {
+        const prevSt = statusData ? statusData.status : null;
+        if (r.ok && r.status === 'active') {
+          licensed = true;
+          statusData = r;
           fab.classList.add("licensed");
           updateLiveStats();
-        } else fab.classList.remove("licensed");
-        if (panelOpen && was !== licensed) renderBody();
-        if (licensed && !was) startCountdown();
-        if (!licensed) {
-          stopCountdown();
-          // If expired/revoked, auto-logout and return to form
-          if (r.status === 'expired' || r.status === 'revoked' || r.status === 'invalid') {
-            await send({ type: "TRIVIS_LOGOUT" });
+          if (!was || prevSt !== 'active') {
+            startCountdown();
             if (panelOpen) renderBody();
+          }
+        } else if (r.status === 'paused') {
+          licensed = false;
+          statusData = r;
+          fab.classList.remove("licensed");
+          stopCountdown();
+          if (panelOpen && (was || prevSt !== 'paused')) {
+            renderBody();
+          }
+        } else {
+          if (r.status === 'expired' || r.status === 'revoked' || r.status === 'invalid' || r.status === 'none') {
+            licensed = false;
+            statusData = null;
+            fab.classList.remove("licensed");
+            stopCountdown();
+            if (panelOpen && was) renderBody();
           }
         }
       }
-    }, 10000);
+    }, 4000);
   }
 
   if (document.body) init();

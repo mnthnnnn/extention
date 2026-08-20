@@ -16,11 +16,32 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '123';
 // ── Middleware ─────────────────────────────────────────────────────────────
 app.use(cors({
   origin: '*',   // Allow Netlify admin panel + Chrome extension
-  methods: ['GET', 'POST', 'DELETE'],
+  methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'x-admin-password'],
 }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+let dbInitialized = false;
+let initPromise = null;
+app.use(async (_req, _res, next) => {
+  if (!dbInitialized) {
+    if (!initPromise) {
+      initPromise = initDb().then(() => {
+        dbInitialized = true;
+        if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+          setInterval(() => { autoExpire().catch(() => {}); }, 30_000);
+        }
+      }).catch(e => {
+        console.error('DB init warning:', e.message);
+        initPromise = null;
+      });
+    }
+    await initPromise;
+  }
+  next();
+});
+
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 // ── Admin Auth ─────────────────────────────────────────────────────────────
@@ -413,20 +434,6 @@ app.get('/api/keys/:id/logs', adminAuth, async (req, res) => {
 
 /** GET /api/plans */
 app.get('/api/plans', (_req, res) => res.json({ ok: true, plans: PLANS }));
-
-let dbInitialized = false;
-app.use(async (_req, _res, next) => {
-  if (!dbInitialized) {
-    try {
-      await initDb();
-      dbInitialized = true;
-      setInterval(() => { autoExpire().catch(() => {}); }, 30_000);
-    } catch (e) {
-      console.error('DB init warning:', e.message);
-    }
-  }
-  next();
-});
 
 module.exports = app;
 

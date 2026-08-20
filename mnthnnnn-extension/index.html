@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>mnthnnnn's Extension</title>
+  <title>mnthnnnn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
     :root{
-      --bg:        #07070e;
-      --bg2:       #0e0d1c;
-      --bg3:       #151428;
-      --bg4:       #1c1b35;
-      --border:    rgba(124,58,237,0.1);
-      --border2:   rgba(124,58,237,0.22);
-      --accent:    #7c3aed;
-      --accent2:   #a78bfa;
-      --accent3:   #c4b5fd;
-      --glow:      rgba(124,58,237,0.3);
+      --bg:        #06060a;
+      --bg2:       #0d0b16;
+      --bg3:       #12101f;
+      --bg4:       #19162a;
+      --border:    rgba(236,72,153,0.15);
+      --border2:   rgba(236,72,153,0.35);
+      --accent:    #ec4899;
+      --accent2:   #f472b6;
+      --accent3:   #fbcfe8;
+      --glow:      rgba(236,72,153,0.35);
       --green:     #10b981;
       --amber:     #f59e0b;
       --red:       #ef4444;
-      --text:      #f1f5f9;
-      --text2:     #94a3b8;
-      --text3:     #64748b;
-      --r:         10px;
+      --text:      #f8fafc;
+      --text2:     #cbd5e1;
+      --text3:     #8a8aab;
+      --r:         11px;
     }
 
     html,body{
@@ -42,7 +42,7 @@
 
     ::-webkit-scrollbar{width:4px}
     ::-webkit-scrollbar-track{background:transparent}
-    ::-webkit-scrollbar-thumb{background:rgba(124,58,237,.3);border-radius:2px}
+    ::-webkit-scrollbar-thumb{background:rgba(236,72,153,.35);border-radius:2px}
 
     /* ── Header ── */
     .header{
@@ -51,7 +51,7 @@
       justify-content:space-between;
       padding:13px 16px 11px;
       border-bottom:1px solid var(--border);
-      background:linear-gradient(180deg,rgba(124,58,237,.08) 0%,var(--bg2) 100%);
+      background:linear-gradient(180deg,rgba(236,72,153,.12) 0%,var(--bg2) 100%);
       position:relative;
     }
     .header::after{
@@ -59,21 +59,21 @@
       position:absolute;
       bottom:0;left:0;right:0;
       height:1px;
-      background:linear-gradient(90deg,transparent,rgba(124,58,237,.4),transparent);
+      background:linear-gradient(90deg,transparent,rgba(236,72,153,.5),transparent);
     }
     .brand{display:flex;align-items:center;gap:9px}
     .brand-icon{
       width:28px;height:28px;
       border-radius:8px;
-      background:linear-gradient(135deg,#a78bfa,#7c3aed);
+      background:linear-gradient(135deg,#f472b6,#db2777);
       display:flex;align-items:center;justify-content:center;
       font-size:12px;font-weight:800;color:#fff;
-      box-shadow:0 2px 10px rgba(124,58,237,.45);
+      box-shadow:0 2px 12px rgba(236,72,153,.5);
       flex-shrink:0;
     }
     .brand-name{
       font-size:13px;font-weight:800;
-      background:linear-gradient(135deg,#c4b5fd,#a78bfa);
+      background:linear-gradient(135deg,#fbcfe8,#f472b6);
       -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
       letter-spacing:-.3px;
     }
@@ -82,10 +82,10 @@
       padding:2px 9px;border-radius:20px;
       letter-spacing:.04em;text-transform:uppercase;
     }
-    .badge-active  {background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.25)}
-    .badge-paused  {background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
-    .badge-expired {background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
-    .badge-inactive{background:rgba(124,58,237,.1);color:var(--accent2);border:1px solid rgba(124,58,237,.2)}
+    .badge-active  {background:rgba(16,185,129,.14);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+    .badge-paused  {background:rgba(245,158,11,.14);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+    .badge-expired {background:rgba(239,68,68,.14);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+    .badge-inactive{background:rgba(236,72,153,.12);color:var(--accent2);border:1px solid rgba(236,72,153,.25)}
 
     /* ── States ── */
     [id^="state-"]{display:none}
@@ -97,7 +97,7 @@
     }
     .spinner-ring{
       width:32px;height:32px;
-      border:2.5px solid rgba(124,58,237,.15);
+      border:2.5px solid rgba(236,72,153,.2);
       border-top-color:var(--accent);
       border-radius:50%;
       animation:spin .75s linear infinite;
@@ -106,19 +106,19 @@
     #state-loading p{font-size:12px;color:var(--text3);letter-spacing:.02em}
 
     /* ── Login ── */
-    #state-login{padding:22px 18px 18px}
+    #state-login{padding:20px 18px 18px}
 
     .welcome-wrap{
       text-align:center;
-      margin-bottom:22px;
-      padding-bottom:18px;
+      margin-bottom:20px;
+      padding-bottom:16px;
       border-bottom:1px solid var(--border);
     }
     .welcome-icon{
       width:48px;height:48px;
       border-radius:14px;
-      background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(124,58,237,.08));
-      border:1px solid rgba(124,58,237,.25);
+      background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(236,72,153,.08));
+      border:1px solid rgba(236,72,153,.3);
       display:flex;align-items:center;justify-content:center;
       margin:0 auto 12px;
       font-size:20px;
@@ -137,11 +137,11 @@
     input[type=text]{
       width:100%;
       background:var(--bg3);
-      border:1px solid rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.09);
       border-radius:var(--r);
       color:var(--text);
       font-family:'Inter',sans-serif;font-size:13px;
-      padding:9px 12px;outline:none;
+      padding:10px 12px;outline:none;
       transition:border-color .2s,box-shadow .2s;
     }
     input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
@@ -154,29 +154,41 @@
 
     .btn{
       display:inline-flex;align-items:center;justify-content:center;gap:6px;
-      width:100%;padding:10px 14px;
+      width:100%;padding:11px 14px;
       border:none;border-radius:var(--r);
       font-family:'Inter',sans-serif;font-size:13px;font-weight:700;
       cursor:pointer;transition:all .2s;
     }
     .btn:disabled{opacity:.45;cursor:not-allowed}
     .btn-primary{
-      background:linear-gradient(135deg,#8b5cf6,#6d28d9);
+      background:linear-gradient(135deg,#ec4899 0%,#be185d 100%);
       color:#fff;
-      box-shadow:0 4px 16px rgba(124,58,237,.4),0 1px 0 rgba(255,255,255,.1) inset;
+      box-shadow:0 4px 18px rgba(236,72,153,.45),0 1px 0 rgba(255,255,255,.15) inset;
     }
     .btn-primary:hover:not(:disabled){
       transform:translateY(-1px);
-      box-shadow:0 7px 22px rgba(124,58,237,.55),0 1px 0 rgba(255,255,255,.1) inset;
+      box-shadow:0 7px 24px rgba(236,72,153,.65),0 1px 0 rgba(255,255,255,.15) inset;
     }
     .btn-primary:active:not(:disabled){transform:translateY(0) scale(.98)}
+
+    .btn-reload{
+      background:linear-gradient(135deg,#db2777 0%,#9d174d 100%);
+      color:#fff;
+      box-shadow:0 3px 14px rgba(219,39,119,.4);
+      margin-top:10px;
+    }
+    .btn-reload:hover:not(:disabled){
+      transform:translateY(-1px);
+      box-shadow:0 6px 20px rgba(219,39,119,.6);
+    }
+
     .btn-ghost{
-      background:rgba(255,255,255,.04);
+      background:rgba(255,255,255,.05);
       color:var(--text2);
       border:1px solid var(--border);
-      font-size:12px;padding:7px 12px;
+      font-size:12px;padding:8px 12px;
     }
-    .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.08);color:var(--text)}
+    .btn-ghost:hover:not(:disabled){background:rgba(236,72,153,.15);border-color:rgba(236,72,153,.4);color:#fff}
 
     .msg{
       font-size:12px;color:transparent;
@@ -192,7 +204,7 @@
     .active-hero{
       padding:22px 18px 18px;
       text-align:center;
-      background:linear-gradient(180deg,rgba(124,58,237,.14) 0%,rgba(124,58,237,.02) 100%);
+      background:linear-gradient(180deg,rgba(236,72,153,.16) 0%,rgba(236,72,153,.02) 100%);
       border-bottom:1px solid var(--border);
       position:relative;overflow:hidden;
     }
@@ -200,7 +212,7 @@
       content:'';
       position:absolute;top:-50px;left:50%;transform:translateX(-50%);
       width:220px;height:120px;
-      background:radial-gradient(ellipse,rgba(124,58,237,.25),transparent 70%);
+      background:radial-gradient(ellipse,rgba(236,72,153,.28),transparent 70%);
       pointer-events:none;
     }
     .welcome-user-msg{
@@ -213,8 +225,8 @@
     }
     .active-plan-badge{
       display:inline-flex;align-items:center;gap:5px;
-      background:rgba(124,58,237,.18);
-      border:1px solid rgba(124,58,237,.3);
+      background:rgba(236,72,153,.18);
+      border:1px solid rgba(236,72,153,.35);
       color:var(--accent2);
       padding:4px 12px;border-radius:20px;
       font-size:11px;font-weight:700;
@@ -233,13 +245,13 @@
     #countdown{
       font-family:'JetBrains Mono',monospace;
       font-size:26px;font-weight:600;
-      color:var(--green);letter-spacing:.05em;
+      color:var(--accent2);letter-spacing:.05em;
       transition:color .5s;
-      text-shadow:0 0 20px rgba(16,185,129,.3);
+      text-shadow:0 0 20px rgba(244,114,182,.4);
     }
     #countdown.warning{
       color:var(--amber);
-      text-shadow:0 0 20px rgba(245,158,11,.3);
+      text-shadow:0 0 20px rgba(245,158,11,.4);
     }
     #countdown.urgent{
       color:var(--red);
@@ -271,8 +283,8 @@
     }
     .status-pill{
       display:inline-flex;align-items:center;gap:6px;
-      background:rgba(16,185,129,.08);
-      border:1px solid rgba(16,185,129,.18);
+      background:rgba(16,185,129,.1);
+      border:1px solid rgba(16,185,129,.22);
       border-radius:20px;padding:4px 10px;
     }
     .status-dot{
@@ -326,6 +338,104 @@
     .footer-link:hover{color:var(--accent2)}
     .footer-link svg{opacity:.6}
 
+    /* ── Terms & Notice ── */
+    .notice-card {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(236, 72, 153, 0.04));
+      border: 1px solid rgba(236, 72, 153, 0.28);
+      border-radius: var(--r);
+      padding: 11px 13px;
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .notice-card .notice-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .notice-card .notice-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .notice-card .notice-text {
+      font-size: 11.5px;
+      color: var(--text2);
+      line-height: 1.45;
+    }
+    .notice-card .notice-text strong {
+      color: #f472b6;
+    }
+
+    .terms-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 11px 13px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .terms-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .terms-list {
+      list-style: none;
+      font-size: 11px;
+      color: var(--text2);
+      line-height: 1.55;
+    }
+    .terms-list li {
+      position: relative;
+      padding-left: 14px;
+    }
+    .terms-list li::before {
+      content: '•';
+      position: absolute;
+      left: 3px;
+      color: var(--accent2);
+    }
+
+    .upper-restriction-banner {
+      background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(219,39,119,0.08));
+      border-bottom: 1px solid rgba(236,72,153,0.3);
+      padding: 9px 14px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #fbcfe8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .upper-restriction-banner strong {
+      color: #fff;
+      font-weight: 800;
+    }
+    .upper-restriction-banner .restriction-badge {
+      background: rgba(236,72,153,0.35);
+      border: 1px solid rgba(236,72,153,0.5);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
     @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
     #state-login,#state-active,#state-paused,#state-expired{animation:fadeIn .2s ease}
   </style>
@@ -336,9 +446,18 @@
 <div class="header">
   <div class="brand">
     <div class="brand-icon">M</div>
-    <span class="brand-name">mnthnnnn's Extension</span>
+    <span class="brand-name">mnthnnnn</span>
   </div>
-  <span class="header-badge badge-inactive" id="header-badge">Inactive</span>
+  <span class="header-badge badge-active" id="header-badge">● Active</span>
+</div>
+
+<!-- ════ UPPER RESTRICTION BANNER ════ -->
+<div class="upper-restriction-banner">
+  <span class="restriction-badge">RESTRICTION</span>
+  <div class="restriction-text">
+    <strong>1. Account Requirement:</strong> Lovable.dev balance must have <strong>minimum 1 credit</strong> available.<br>
+    <strong>2. Access Requirement:</strong> Open Lovable.dev website to access extension power. A small pop-up will appear, click on that to enter key!
+  </div>
 </div>
 
 <!-- ════ LOADING ════ -->
@@ -366,6 +485,36 @@
 
   <button class="btn btn-primary" id="activate-btn">⚡ Activate</button>
   <div class="msg" id="login-msg"></div>
+
+  <div class="notice-card">
+    <div class="notice-icon">💳</div>
+    <div>
+      <div class="notice-title">Important Requirement</div>
+      <div class="notice-text">
+        Make sure your <strong>Lovable.dev</strong> account balance has <strong>minimum 1 credit</strong> available to generate projects.
+      </div>
+    </div>
+  </div>
+
+  <div class="notice-card" style="background:linear-gradient(135deg, rgba(244, 114, 182, 0.1), rgba(124, 58, 237, 0.04))">
+    <div class="notice-icon">🌐</div>
+    <div>
+      <div class="notice-title">Access Requirement</div>
+      <div class="notice-text">
+        Open <strong>Lovable.dev</strong> website to access full extension power. Click on the floating pop-up to enter key!
+      </div>
+    </div>
+  </div>
+
+  <div class="terms-box">
+    <div class="terms-title">⚡ Extension Terms & Troubleshooting</div>
+    <ul class="terms-list">
+      <li>Lovable account must have minimum 1 credit available.</li>
+      <li>Extension unlocks prompt flow while active.</li>
+      <li>If any error comes, reload Lovable site and extension using button below.</li>
+    </ul>
+    <button class="btn btn-reload" id="reload-btn">🔄 Reload Lovable & Extension</button>
+  </div>
 </div>
 
 <!-- ════ ACTIVE ════ -->
@@ -378,6 +527,22 @@
       <div class="countdown-label">Time Remaining</div>
       <div id="countdown">—</div>
     </div>
+  </div>
+
+  <div class="notice-card" style="margin: 12px 18px 0;">
+    <div class="notice-icon">💳</div>
+    <div>
+      <div class="notice-title">Account Credit Requirement</div>
+      <div class="notice-text">
+        Make sure your <strong>Lovable.dev</strong> account balance has <strong>minimum 1 credit</strong> available to generate projects.
+      </div>
+    </div>
+  </div>
+
+  <div class="terms-box" style="margin: 10px 18px 0;">
+    <div class="terms-title">🔄 Quick Troubleshooting</div>
+    <div style="font-size:11.5px;color:var(--text2);margin-bottom:8px">If any error occurs while using Lovable, click below to reload both the site and extension.</div>
+    <button class="btn btn-reload" id="reload-btn-2">🔄 Reload Lovable & Extension</button>
   </div>
 
   <div class="active-meta">
@@ -405,9 +570,9 @@
   <span class="status-icon">⏸️</span>
   <div class="status-heading">Subscription Paused</div>
   <div class="paused-box" id="paused-msg">
-    This subscription has been paused by Admin. Contact support to resume.
+    Subscription paused by Admin. Contact support to resume.
   </div>
-  <div class="status-body">Your remaining time is preserved.<br>Contact support to resume your plan.</div>
+  <button class="btn btn-primary" style="margin-bottom:10px" id="check-status-btn">🔄 Check Live Status</button>
   <button class="btn btn-ghost" style="width:auto;margin:0 auto;display:flex" id="logout-btn-2">Back to Login</button>
 </div>
 
@@ -430,7 +595,7 @@
 
 <!-- ════ FOOTER ════ -->
 <div class="footer">
-  <span class="footer-text">mnthnnnn's Extension</span>
+  <span class="footer-text">mnthnnnn</span>
   <a class="footer-link" href="https://instagram.com/mnthnnnn" target="_blank" rel="noopener">
     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
     @mnthnnnn
@@ -440,10 +605,14 @@
 <script>
 (function(){
   const badge = document.getElementById('header-badge');
-  const observer = new MutationObserver(()=>{
+  const updateBadge = () => {
     const s = ['active','paused','expired','revoked','login'].find(
-      id => document.getElementById('state-'+id)?.style.display !== 'none'
+      id => {
+        const node = document.getElementById('state-'+id);
+        return node && node.style.display !== 'none';
+      }
     );
+    if (!s) return;
     const map = {
       active:  ['badge-active',  '● Active'],
       paused:  ['badge-paused',  '⏸ Paused'],
@@ -454,8 +623,10 @@
     const [cls,text] = map[s] || ['badge-inactive','○ Inactive'];
     badge.className = 'header-badge '+cls;
     badge.textContent = text;
-  });
+  };
+  const observer = new MutationObserver(updateBadge);
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+  updateBadge();
 })();
 </script>
 <script src="scripts/popup-license.js"></script>

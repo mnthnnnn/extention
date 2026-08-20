@@ -279,15 +279,15 @@ tr:last-child td{border-bottom:none}
       <div class="subtitle">Key Management System</div>
     </div>
     <h2>Connect to Your Server</h2>
-    <p>Enter your Render backend URL. Saved in your browser — set once.</p>
+    <p>Enter your Serverless (Vercel / Cloudflare / Render) backend URL. Saved in your browser — set once.</p>
     <div class="form-group">
-      <label>Render Server URL</label>
-      <input type="url" id="setup-url" class="form-control" placeholder="https://your-app.onrender.com"/>
+      <label>Backend API URL</label>
+      <input type="url" id="setup-url" class="form-control" placeholder="https://your-app.vercel.app"/>
     </div>
     <div id="setup-err" style="font-size:12px;color:var(--red);margin-bottom:12px"></div>
     <button class="btn btn-primary btn-full" onclick="saveApiUrl()">Connect &amp; Continue</button>
     <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:14px">
-      Find your URL in the Render dashboard → your service → URL at the top.
+      If hosting directly on Vercel, leave empty or use current domain.
     </p>
   </div>
 </div>

@@ -190,22 +190,72 @@
     });
   }
 
-  // ── Wire up events ──────────────────────────────────────────────────────
-  const activateBtn  = el('activate-btn');
-  const logoutBtn    = el('logout-btn');
-  const logoutBtn2   = el('logout-btn-2');
-  const logoutBtn3   = el('logout-btn-3');
-  const keyInput     = el('key-input');
+  // ── Reload extension & page helper ──────────────────────────────────────
+  function reloadAll() {
+    chrome.tabs.query({ url: ['*://lovable.dev/*', '*://*.lovable.dev/*'] }, tabs => {
+      if (tabs && tabs.length) {
+        tabs.forEach(tab => {
+          chrome.tabs.reload(tab.id, {}, () => {});
+        });
+      } else {
+        chrome.tabs.query({ active: true, currentWindow: true }, activeTabs => {
+          if (activeTabs && activeTabs[0]) {
+            chrome.tabs.reload(activeTabs[0].id, {}, () => {});
+          }
+        });
+      }
+      setTimeout(() => {
+        try {
+          chrome.runtime.reload();
+        } catch (_) {
+          location.reload();
+        }
+      }, 250);
+    });
+  }
 
-  if (activateBtn)  activateBtn.addEventListener('click', activate);
-  if (logoutBtn)    logoutBtn.addEventListener('click', logout);
-  if (logoutBtn2)   logoutBtn2.addEventListener('click', logout);
-  if (logoutBtn3)   logoutBtn3.addEventListener('click', logout);
-  if (keyInput)     keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') activate(); });
+  // ── Wire up events ──────────────────────────────────────────────────────
+  const activateBtn    = el('activate-btn');
+  const logoutBtn      = el('logout-btn');
+  const logoutBtn2     = el('logout-btn-2');
+  const logoutBtn3     = el('logout-btn-3');
+  const checkStatusBtn = el('check-status-btn');
+  const reloadBtn      = el('reload-btn');
+  const reloadBtn2     = el('reload-btn-2');
+  const keyInput       = el('key-input');
+
+  if (activateBtn)    activateBtn.addEventListener('click', activate);
+  if (logoutBtn)      logoutBtn.addEventListener('click', logout);
+  if (logoutBtn2)     logoutBtn2.addEventListener('click', logout);
+  if (logoutBtn3)     logoutBtn3.addEventListener('click', logout);
+  if (checkStatusBtn) checkStatusBtn.addEventListener('click', () => {
+    checkStatusBtn.disabled = true;
+    checkStatusBtn.textContent = 'Checking status…';
+    chrome.runtime.sendMessage({ type: 'MNTH_STATUS', forceRefresh: true }, res => {
+      checkStatusBtn.disabled = false;
+      checkStatusBtn.textContent = '🔄 Check Live Status';
+      if (chrome.runtime.lastError || !res) {
+        showState('login');
+        return;
+      }
+      handleStatus(res);
+    });
+  });
+  if (reloadBtn)      reloadBtn.addEventListener('click', reloadAll);
+  if (reloadBtn2)     reloadBtn2.addEventListener('click', reloadAll);
+  if (keyInput)       keyInput.addEventListener('keydown', e => { if (e.key === 'Enter') activate(); });
 
   // ── Listen for background status changes ────────────────────────────────
   chrome.runtime.onMessage.addListener(msg => {
-    if (msg?.type === 'MNTH_STATUS_CHANGED') handleStatus({ status: msg.status });
+    if (msg?.type === 'MNTH_STATUS_CHANGED') {
+      if (msg.status === 'active') {
+        chrome.runtime.sendMessage({ type: 'MNTH_STATUS', forceRefresh: true }, res => handleStatus(res));
+      } else if (msg.status === 'paused') {
+        handleStatus({ ok: false, status: 'paused', message: msg.message, pausedBy: msg.pausedBy });
+      } else {
+        handleStatus({ ok: false, status: msg.status, message: msg.message });
+      }
+    }
   });
 
   // ── Init: check current status ──────────────────────────────────────────

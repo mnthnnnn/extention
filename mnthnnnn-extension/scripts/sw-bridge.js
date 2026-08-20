@@ -1,12 +1,21 @@
 /**
  * mnthnnnn's Extension — Service Worker Bridge
- * Validates license keys against VPS. Periodic 60s re-check.
+ * Serverless & Real-Time Sync Edition
  * Handles: active | paused | expired | revoked | invalid
+ * Instant reactivity for Pause, Resume, Delete & Extend
  */
 
-// ── CONFIG — Render backend URL ─────────────────────────────────────────────
-const VPS_URL       = 'https://mnthnnnn-s-extention.onrender.com';
-const VALIDATE_EP   = `${VPS_URL}/api/keys/validate`;
+// ── CONFIG — Serverless Backend URL ─────────────────────────────────────────
+const DEFAULT_VPS_URL = 'https://mnthnnnn-keys.vercel.app';
+
+async function getVpsUrl() {
+  return new Promise(resolve => {
+    chrome.storage.local.get(['mnth_server_url'], r => {
+      const url = r.mnth_server_url || DEFAULT_VPS_URL;
+      resolve(url.replace(/\/$/, ''));
+    });
+  });
+}
 
 // ── Storage keys ──────────────────────────────────────────────────────────
 const SK = {
@@ -59,22 +68,29 @@ function getStoredStatus() {
 }
 
 function isActiveByStorage(data) {
-  if (data[SK.STATUS] !== 'active') return false;
-  if (!data[SK.EXPIRES]) return false;
-  return Date.now() < new Date(data[SK.EXPIRES]).getTime();
+  if (!data) return false;
+  if (!data[SK.KEY]) return false;
+  const status = data[SK.STATUS];
+  if (status && status !== 'active') return false;
+  if (!data[SK.EXPIRES]) return true;
+  const expiresMs = new Date(data[SK.EXPIRES]).getTime();
+  if (isNaN(expiresMs)) return true;
+  return Date.now() < expiresMs;
 }
 
-// ── VPS Validate ──────────────────────────────────────────────────────────
+// ── Server Validate ──────────────────────────────────────────────────────────
 async function validateWithServer(key, deviceId, userName) {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 12000);
+  const t = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(VALIDATE_EP, {
+    const vps = await getVpsUrl();
+    const res = await fetch(`${vps}/api/keys/validate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, deviceId, userName: userName || 'User' }),
       signal: ctrl.signal,
     });
+    if (!res.ok) return null;
     return await res.json().catch(() => null);
   } catch (e) {
     return null; // network error — caller decides fallback
@@ -96,35 +112,68 @@ async function applyResponse(data) {
       [SK.REMAINING]:  data.remainingSeconds || 0,
       [SK.USERNAME]:   data.userName      || 'User',
       [SK.PAUSED_MSG]: '',
-      // device counts from server
       [SK.DEV_COUNT]:  data.deviceCount   ?? 1,
       [SK.MAX_DEV]:    data.maxDevices    ?? 1,
     });
-    // start session timer if not already started
     const existing = await new Promise(r => chrome.storage.local.get([SK.SESSION_START], r));
     if (!existing[SK.SESSION_START]) {
       patch[SK.SESSION_START] = Date.now();
     }
     patch[SK.LAST_SEEN] = Date.now();
+    await chrome.storage.local.set(patch);
+    return 'active';
   } else if (data && !data.ok) {
-    Object.assign(patch, {
-      [SK.STATUS]:     data.status || 'invalid',
-      [SK.PAUSED_MSG]: data.message || '',
-      [SK.EXPIRES]:    '',
-      [SK.REMAINING]:  0,
-    });
+    const st = data.status || 'invalid';
+    if (st === 'paused') {
+      Object.assign(patch, {
+        [SK.STATUS]:     'paused',
+        [SK.PAUSED_MSG]: data.message || 'Subscription paused by Admin. Contact support to resume.',
+        [SK.REMAINING]:  0,
+      });
+      await chrome.storage.local.set(patch);
+      return 'paused';
+    } else {
+      // invalid / expired / revoked / device_limit
+      if (st === 'revoked' || st === 'invalid' || st === 'expired') {
+        await chrome.storage.local.remove([
+          SK.KEY, SK.STATUS, SK.PLAN, SK.PLAN_LABEL, SK.EXPIRES,
+          SK.REMAINING, SK.USERNAME, SK.PAUSED_MSG
+        ]);
+      } else {
+        patch[SK.STATUS] = st;
+        await chrome.storage.local.set(patch);
+      }
+      return st;
+    }
   }
 
-  await chrome.storage.local.set(patch);
-  return patch[SK.STATUS];
+  return null;
 }
 
 // ── Broadcast status to popup / content scripts ───────────────────────────
-async function broadcastStatus(status) {
+async function broadcastStatus(status, data = {}) {
+  const payload = {
+    type: 'MNTH_STATUS_CHANGED',
+    status,
+    message: data.message || (status === 'paused' ? 'Subscription paused by Admin.' : ''),
+    pausedBy: data.pausedBy || '',
+    plan: data.plan,
+    planLabel: data.planLabel,
+    expiresAt: data.expiresAt,
+    userName: data.userName,
+    deviceCount: data.deviceCount,
+    maxDevices: data.maxDevices,
+    key: data.key,
+  };
+  try {
+    chrome.runtime.sendMessage(payload).catch(() => {});
+  } catch (_) {}
   try {
     const tabs = await chrome.tabs.query({ url: ['https://lovable.dev/*', 'https://*.lovable.dev/*'] });
     for (const tab of tabs) {
-      chrome.tabs.sendMessage(tab.id, { type: 'MNTH_STATUS_CHANGED', status }).catch(() => {});
+      if (tab.id) {
+        chrome.tabs.sendMessage(tab.id, payload).catch(() => {});
+      }
     }
   } catch (_) {}
 }
@@ -148,64 +197,60 @@ async function injectFreezeAllTabs() {
   } catch (_) {}
 }
 
-// ── Periodic check (alarm) ────────────────────────────────────────────────
-chrome.alarms.create('mnth_periodic', { periodInMinutes: 1 });
-
-chrome.alarms.onAlarm.addListener(async alarm => {
-  if (alarm.name !== 'mnth_periodic') return;
-
+// ── Real-Time Status Sync (Immediate validation) ───────────────────────────
+async function syncStatusWithServer(forceBroadcast = false) {
   const stored = await getStoredStatus();
   const key    = stored[SK.KEY];
-  if (!key) return; // no key stored — nothing to check
+  if (!key) return null;
 
-  const deviceId  = await getDeviceId();
-  const prevStatus = stored[SK.STATUS];
+  const deviceId   = await getDeviceId();
+  const prevStatus = stored[SK.STATUS] || 'inactive';
 
   const data = await validateWithServer(key, deviceId, stored[SK.USERNAME]);
+  if (!data) return null; // network down, keep cached
 
-  if (!data) {
-    // Server unreachable — keep cached status (grace period)
-    return;
-  }
-
+  data.key = key;
   const newStatus = await applyResponse(data);
 
-  // If status changed, broadcast to content scripts & popup
-  if (newStatus !== prevStatus) {
-    await broadcastStatus(newStatus);
-    // Stop injecting if no longer active
-    if (newStatus !== 'active') {
-      // Revoked/invalid/expired → wipe key from storage (auto logout)
-      if (newStatus === 'revoked' || newStatus === 'invalid' || newStatus === 'expired') {
-        await chrome.storage.local.remove([SK.KEY, SK.STATUS, SK.PLAN, SK.PLAN_LABEL, SK.EXPIRES, SK.REMAINING, SK.USERNAME, SK.PAUSED_MSG]);
-      }
+  if (newStatus && (newStatus !== prevStatus || forceBroadcast)) {
+    await broadcastStatus(newStatus, data);
+    if (newStatus === 'active') {
+      await injectFreezeAllTabs();
     }
   }
 
-  // ── Send heartbeat to server if active ──────────────────────────────
-  if (newStatus === 'active' || prevStatus === 'active') {
-    const totalSecs = stored[SK.TOTAL_SECS] || 0;
-    // accumulate 60s per alarm tick while active
-    const updatedTotal = totalSecs + 60;
+  // ── Send Heartbeat if active ───────────────────────────────────────────
+  if (newStatus === 'active') {
+    const totalSecs = (stored[SK.TOTAL_SECS] || 0) + 5;
     await chrome.storage.local.set({
-      [SK.TOTAL_SECS]: updatedTotal,
+      [SK.TOTAL_SECS]: totalSecs,
       [SK.LAST_SEEN]:  Date.now(),
     });
-    // fire-and-forget heartbeat to server
     try {
-      fetch(`${VPS_URL}/api/keys/heartbeat`, {
+      const vps = await getVpsUrl();
+      fetch(`${vps}/api/keys/heartbeat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           key,
           deviceId,
-          totalSeconds: updatedTotal,
+          totalSeconds: totalSecs,
           chatCount: stored[SK.CHAT_COUNT] || 0,
           userName: stored[SK.USERNAME] || 'User',
         }),
       }).catch(() => {});
     } catch (_) {}
   }
+
+  return data;
+}
+
+// ── Periodic check (alarm) ────────────────────────────────────────────────
+chrome.alarms.create('mnth_periodic', { periodInMinutes: 1 });
+
+chrome.alarms.onAlarm.addListener(async alarm => {
+  if (alarm.name !== 'mnth_periodic') return;
+  await syncStatusWithServer();
 });
 
 // ── Message handlers ──────────────────────────────────────────────────────
@@ -227,7 +272,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const data     = await validateWithServer(key, deviceId, userName);
 
       if (!data) {
-        sendResponse({ ok: false, status: 'error', error: 'Cannot reach license server.', message: 'Cannot reach license server.' });
+        sendResponse({ ok: false, status: 'error', error: 'Cannot reach license server. Check your connection.', message: 'Cannot reach license server.' });
         return;
       }
 
@@ -236,6 +281,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         await applyResponse(data);
         await injectFreezeAllTabs();
         data.key = key;
+        await broadcastStatus('active', data);
       } else if (data && data.status === 'device_limit') {
         data.key = key;
       }
@@ -245,7 +291,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
 
-  // ── Status check ────────────────────────────────────────────────────
+  // ── Status check (Instant Real-time Sync) ───────────────────────────
   if (msg.type === 'MNTH_STATUS' || msg.type === 'TRIVIS_STATUS') {
     (async () => {
       const stored = await getStoredStatus();
@@ -256,15 +302,30 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return;
       }
 
-      // If cached as active and not locally expired — return cache
-      if (isActiveByStorage(stored)) {
+      const lastCheck = stored[SK.LAST_CHECK] || 0;
+      const ageMs = Date.now() - lastCheck;
+
+      // If requested with forceRefresh or cache is older than 3.5s, fetch live from server
+      if (msg.forceRefresh || ageMs > 3500 || stored[SK.STATUS] === 'paused') {
+        const liveData = await syncStatusWithServer();
+        if (liveData) {
+          liveData.key = key;
+          sendResponse(liveData);
+          return;
+        }
+      }
+
+      // Return fast cached status with active remaining seconds
+      if (stored[SK.STATUS] === 'active') {
+        const expiresMs = stored[SK.EXPIRES] ? new Date(stored[SK.EXPIRES]).getTime() : null;
+        const remaining = expiresMs ? Math.max(0, Math.floor((expiresMs - Date.now()) / 1000)) : 0;
         sendResponse({
           ok:               true,
           status:           'active',
-          plan:             stored[SK.PLAN]       || '',
-          planLabel:        stored[SK.PLAN_LABEL] || '',
+          plan:             stored[SK.PLAN]       || 'Active',
+          planLabel:        stored[SK.PLAN_LABEL] || 'Active',
           expiresAt:        stored[SK.EXPIRES]    || '',
-          remainingSeconds: stored[SK.REMAINING]  || 0,
+          remainingSeconds: remaining,
           userName:         stored[SK.USERNAME]   || 'User',
           deviceCount:      stored[SK.DEV_COUNT]  || 1,
           maxDevices:       stored[SK.MAX_DEV]    || 1,
@@ -273,35 +334,46 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return;
       }
 
-      // Otherwise ask server
-      const deviceId = await getDeviceId();
-      const data     = await validateWithServer(key, deviceId, stored[SK.USERNAME]);
-
-      if (!data) {
-        // Server down — return cached status
-        sendResponse({ ok: stored[SK.STATUS]==='active', status: stored[SK.STATUS]||'error', message: 'Cannot reach server.', key });
+      if (stored[SK.STATUS] === 'paused') {
+        sendResponse({
+          ok: false,
+          status: 'paused',
+          message: stored[SK.PAUSED_MSG] || 'Subscription paused by Admin. Contact support to resume.',
+          key: key,
+        });
         return;
       }
 
-      if (data.ok) {
-        await injectFreezeAllTabs();
-        data.key = key;
-      } else if (data && data.status === 'device_limit') {
-        data.key = key;
-      }
-      await applyResponse(data);
-      sendResponse(data);
+      sendResponse({
+        ok: false,
+        status: stored[SK.STATUS] || 'none',
+        message: stored[SK.PAUSED_MSG] || '',
+        key: key,
+      });
     })();
     return true;
   }
 
   // ── Logout ──────────────────────────────────────────────────────────
   if (msg.type === 'MNTH_LOGOUT' || msg.type === 'TRIVIS_LOGOUT') {
-    chrome.storage.local.remove(Object.values(SK), () => sendResponse({ ok: true }));
+    (async () => {
+      await chrome.storage.local.remove(Object.values(SK));
+      await broadcastStatus('none');
+      sendResponse({ ok: true });
+    })();
     return true;
   }
 
-  // ── Chat increment (content script tells us user sent a chat) ────────
+  // ── Set Server URL ──────────────────────────────────────────────────
+  if (msg.type === 'MNTH_SET_SERVER_URL') {
+    const url = String(msg.url || '').trim().replace(/\/$/, '');
+    chrome.storage.local.set({ mnth_server_url: url }, () => {
+      sendResponse({ ok: true, url });
+    });
+    return true;
+  }
+
+  // ── Chat increment ──────────────────────────────────────────────────
   if (msg.type === 'TRIVIS_CHAT_INCREMENT') {
     chrome.storage.local.get([SK.CHAT_COUNT], r => {
       const newCount = ((r[SK.CHAT_COUNT] || 0) + 1);
@@ -311,12 +383,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
 
-  // ── Activity status (for panel live card) ────────────────────────────
+  // ── Activity status ─────────────────────────────────────────────────
   if (msg.type === 'TRIVIS_ACTIVITY') {
     (async () => {
-      const stored = await new Promise(r =>
-        chrome.storage.local.get(Object.values(SK), r)
-      );
+      const stored = await getStoredStatus();
       const sessionStart = stored[SK.SESSION_START] || null;
       const lastSeen     = stored[SK.LAST_SEEN]     || null;
       const totalSecs    = stored[SK.TOTAL_SECS]    || 0;
@@ -324,9 +394,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const devCount     = stored[SK.DEV_COUNT]     || 1;
       const maxDev       = stored[SK.MAX_DEV]       || 1;
       const deviceId     = await getDeviceId();
-
-      // "online" = last seen within 90s
-      const isOnline = lastSeen && (Date.now() - lastSeen) < 90_000;
+      const isOnline     = lastSeen && (Date.now() - lastSeen) < 90_000;
 
       sendResponse({
         ok: true,
@@ -357,8 +425,15 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   }
 });
 
-chrome.runtime.onInstalled.addListener(() => injectFreezeAllTabs());
-chrome.runtime.onStartup.addListener(   () => injectFreezeAllTabs());
+chrome.runtime.onInstalled.addListener(() => {
+  injectFreezeAllTabs();
+  syncStatusWithServer(true);
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  injectFreezeAllTabs();
+  syncStatusWithServer(true);
+});
 
 // ── Load original background logic ───────────────────────────────────────
 try {

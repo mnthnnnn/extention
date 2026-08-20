@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "mnthnnnn's Extension",
-  "version": "1.2.0",
-  "description": "mnthnnnn's Extension \u2014 Unlimited Lovable credits.",
+  "version": "1.3.0",
+  "description": "mnthnnnn's Extension — Unlimited Lovable credits.",
   "author": "mnthnnnn",
   "permissions": [
     "storage",
@@ -20,10 +20,16 @@
     "https://vibedeals.shop/*",
     "https://dawn-hill-b9bf.oxenv.workers.dev/*",
     "https://*.lovable.app/*",
-    "https://mnthnnnn-s-extention.onrender.com/*"
+    "https://*.vercel.app/*",
+    "https://*.workers.dev/*",
+    "https://*.supabase.co/*",
+    "https://*.onrender.com/*",
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
   "action": {
-    "default_title": "mnthnnnn's Extension \u2014 Open Lovable to use",
+    "default_title": "mnthnnnn's Extension — Open Lovable to use",
     "default_popup": "index.html",
     "default_icon": {
       "16": "assets/icon16.png",
@@ -75,7 +81,7 @@
     }
   ],
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; connect-src https://*.lovable.app https://io.eklas.dev https://*.lovable.dev https://api.lovable.dev https://vibedeals.shop https://dawn-hill-b9bf.oxenv.workers.dev https://mnthnnnn-s-extention.onrender.com; img-src 'self' blob: data: https:; style-src 'self' 'unsafe-inline'; media-src 'self'"
+    "extension_pages": "default-src 'self'; connect-src * https: http:; img-src 'self' blob: data: https:; style-src 'self' 'unsafe-inline'; media-src 'self'"
   },
   "icons": {
     "16": "assets/icon16.png",

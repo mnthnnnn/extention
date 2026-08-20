@@ -16,6 +16,9 @@ if (dbUrl && (dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://
       connectionString: dbUrl,
       family: 4,
       ssl: { rejectUnauthorized: false },
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 8000,
     });
     isPg = true;
     console.log('📦 Using PostgreSQL database connection');
